@@ -45,7 +45,15 @@ class MainActivity : ComponentActivity() {
         if (i?.action != Intent.ACTION_SEND) return
         val text = i.getStringExtra(Intent.EXTRA_TEXT)
         @Suppress("DEPRECATION")
-        val uri = i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+        val uri = i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.takeIf { isSafeSharedUri(it) }
         vm.handleShared(text, uri)
     }
+
+    /**
+     * This activity is exported (launcher + share target), so any app can send it a URI.
+     * Only take content:// URIs from other apps' providers: a file:// URI or one pointing at
+     * our own FileProvider could trick GazAI into reading its private files and sending them to the AI.
+     */
+    private fun isSafeSharedUri(uri: Uri): Boolean =
+        uri.scheme == "content" && uri.authority != "$packageName.fileprovider"
 }
