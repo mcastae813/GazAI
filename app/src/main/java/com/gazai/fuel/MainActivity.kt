@@ -43,7 +43,8 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(i: Intent?) {
         if (i?.action != Intent.ACTION_SEND) return
-        val text = i.getStringExtra(Intent.EXTRA_TEXT)
+        // EXTRA_TEXT is a CharSequence: apps that share styled text send a Spanned, which getStringExtra drops.
+        val text = i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
         @Suppress("DEPRECATION")
         val uri = i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.takeIf { isSafeSharedUri(it) }
         vm.handleShared(text, uri)
