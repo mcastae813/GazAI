@@ -71,7 +71,7 @@ private fun FuelLog(vm: AppViewModel) {
     ) {
 
         if (vehicles.isEmpty()) {
-            item { Text("No vehicles yet. Add your car and motorcycle in the Vehicles tab.") }
+            item { Text("No vehicles yet. Add your car and motorcycle in the Garage tab.") }
         }
 
         items(vehicles, key = { "v${it.id}" }) { v ->
