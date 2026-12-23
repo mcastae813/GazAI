@@ -73,6 +73,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var note by mutableStateOf("")
     var imageUri by mutableStateOf<Uri?>(null)
     var date by mutableStateOf(LocalDate.now().toString())
+
+    /** The date the empty form was given, to tell a date nobody touched from one the user typed. */
+    private var formDay = date
     var odometer by mutableStateOf("")
     var volume by mutableStateOf("")
     var cost by mutableStateOf("")
@@ -294,7 +297,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun clearForm() {
         note = ""; imageUri = null; odometer = ""; volume = ""; cost = ""; station = ""
         date = LocalDate.now().toString(); fullTank = true; fromAi = false
+        formDay = date
         editing = null; vehiclePicked = false
+    }
+
+    /**
+     * The app came back to the front. This view model can outlive the day it was created on (GazAI left
+     * open overnight), and the empty form would still carry that day's date, so a fill-up typed in by hand
+     * would be saved on it. Move an untouched form to today; leave anything the user or the AI filled in.
+     */
+    fun refreshFormDate() {
+        if (busy || saving || editing != null || fromAi || date != formDay) return
+        if (odometer.isNotBlank() || volume.isNotBlank() || cost.isNotBlank()) return
+        formDay = LocalDate.now().toString()
+        date = formDay
     }
 
     /** Opens a saved fill-up in the Fuel up form so it can be corrected. */

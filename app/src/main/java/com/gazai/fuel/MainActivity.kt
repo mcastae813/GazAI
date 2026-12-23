@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.reloadSettings()
+        vm.refreshFormDate()
     }
 
     override fun onNewIntent(intent: Intent) {
