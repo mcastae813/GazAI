@@ -174,6 +174,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val y = year.trim().takeIf { it.isNotEmpty() }?.let { it.toIntOrNull() ?: return "Year must be a number like 2019." }
         if (y != null && (y < 1900 || y > LocalDate.now().year + 1)) return "Year looks wrong."
         val t = tank.replace(',', '.').trim().takeIf { it.isNotEmpty() }?.let { it.toDoubleOrNull() ?: return "Tank size must be a number." }
+        // A tank of 0 would make every AI reading look bigger than the tank (FillRules.problem) and block auto-save.
+        if (t != null && !(t > 0)) return "Tank size must be more than 0, or leave it empty."
         val tankL = t?.let { if (settings.imperial) it * Units.L_PER_GAL else it }
         val clean = { x: String -> x.trim().ifBlank { null } }
         val describe = listOfNotNull(y?.toString(), clean(make), clean(model)).joinToString(" ")
