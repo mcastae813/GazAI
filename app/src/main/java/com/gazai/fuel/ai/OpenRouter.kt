@@ -107,12 +107,35 @@ object OpenRouter {
 
     private fun isZero(s: String?): Boolean = s != null && s.toDoubleOrNull() == 0.0
 
-    /** Free models currently offered by OpenRouter (prompt + completion price both 0). */
-    suspend fun freeModels(force: Boolean = false): List<ModelInfo> = withContext(Dispatchers.IO) {
+    /**
+     * Free models currently offered by OpenRouter. The stored list is reused for [FREE_CACHE_MS]; after that
+     * it is only used if a new one can't be downloaded. [force] always downloads, and fails if that fails.
+     * [now] and [download] are parameters so this can be tested without a clock or a network.
+     */
+    internal suspend fun freeModels(
+        force: Boolean = false,
+        now: Long = System.currentTimeMillis(),
+        download: suspend () -> List<ModelInfo> = ::downloadFreeModels,
+    ): List<ModelInfo> {
+        val stored = freeCache?.takeIf { !force }
         // A negative age means the clock was set back: treat the list as old instead of keeping it for longer.
-        val age = System.currentTimeMillis() - freeCacheAt
-        val fresh = age >= 0 && age < FREE_CACHE_MS
-        freeCache?.takeIf { !force && fresh }?.let { return@withContext it }
+        val age = now - freeCacheAt
+        if (stored != null && age >= 0 && age < FREE_CACHE_MS) return stored
+        return try {
+            download().also {
+                freeCache = it
+                freeCacheAt = now
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // An old list is better than none. Its age stays as it is, so the next call tries the download again.
+            stored ?: throw e
+        }
+    }
+
+    /** Downloads the list of models whose prompt and completion price are both 0. */
+    private suspend fun downloadFreeModels(): List<ModelInfo> = withContext(Dispatchers.IO) {
         val data = JSONObject(call("/models", null, null)).getJSONArray("data")
         val out = ArrayList<ModelInfo>()
         for (i in 0 until data.length()) {
@@ -129,8 +152,6 @@ object OpenRouter {
                 ?: arch?.optString("modality").orEmpty().substringBefore("->").contains("image")
             out += ModelInfo(id, image)
         }
-        freeCache = out
-        freeCacheAt = System.currentTimeMillis()
         out
     }
 
