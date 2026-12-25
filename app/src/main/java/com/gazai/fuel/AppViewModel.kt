@@ -73,6 +73,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var note by mutableStateOf("")
     var imageUri by mutableStateOf<Uri?>(null)
     var date by mutableStateOf(LocalDate.now().toString())
+
+    /** The date the empty form was given, to tell a date nobody touched from one the user typed. */
+    private var formDay = date
     var odometer by mutableStateOf("")
     var volume by mutableStateOf("")
     var cost by mutableStateOf("")
@@ -174,6 +177,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val y = year.trim().takeIf { it.isNotEmpty() }?.let { it.toIntOrNull() ?: return "Year must be a number like 2019." }
         if (y != null && (y < 1900 || y > LocalDate.now().year + 1)) return "Year looks wrong."
         val t = tank.replace(',', '.').trim().takeIf { it.isNotEmpty() }?.let { it.toDoubleOrNull() ?: return "Tank size must be a number." }
+        // A tank of 0 would make every AI reading look bigger than the tank (FillRules.problem) and block auto-save.
+        if (t != null && !(t > 0)) return "Tank size must be more than 0, or leave it empty."
         val tankL = t?.let { if (settings.imperial) it * Units.L_PER_GAL else it }
         val clean = { x: String -> x.trim().ifBlank { null } }
         val describe = listOfNotNull(y?.toString(), clean(make), clean(model)).joinToString(" ")
@@ -292,7 +297,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun clearForm() {
         note = ""; imageUri = null; odometer = ""; volume = ""; cost = ""; station = ""
         date = LocalDate.now().toString(); fullTank = true; fromAi = false
+        formDay = date
         editing = null; vehiclePicked = false
+    }
+
+    /**
+     * The app came back to the front. This view model can outlive the day it was created on (GazAI left
+     * open overnight), and the empty form would still carry that day's date, so a fill-up typed in by hand
+     * would be saved on it. Move an untouched form to today; leave anything the user or the AI filled in.
+     */
+    fun refreshFormDate() {
+        if (busy || saving || editing != null || fromAi || date != formDay) return
+        if (odometer.isNotBlank() || volume.isNotBlank() || cost.isNotBlank()) return
+        formDay = LocalDate.now().toString()
+        date = formDay
     }
 
     /** Opens a saved fill-up in the Fuel up form so it can be corrected. */

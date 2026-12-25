@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.reloadSettings()
+        vm.refreshFormDate()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -43,7 +44,8 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(i: Intent?) {
         if (i?.action != Intent.ACTION_SEND) return
-        val text = i.getStringExtra(Intent.EXTRA_TEXT)
+        // EXTRA_TEXT is a CharSequence: apps that share styled text send a Spanned, which getStringExtra drops.
+        val text = i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
         @Suppress("DEPRECATION")
         val uri = i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.takeIf { isSafeSharedUri(it) }
         vm.handleShared(text, uri)
@@ -53,7 +55,9 @@ class MainActivity : ComponentActivity() {
      * This activity is exported (launcher + share target), so any app can send it a URI.
      * Only take content:// URIs from other apps' providers: a file:// URI or one pointing at
      * our own FileProvider could trick GazAI into reading its private files and sending them to the AI.
+     * Android accepts a user id in front of the authority ("0@com.gazai.fuel.fileprovider") and still
+     * resolves it to the same provider, so compare what comes after the last '@'.
      */
     private fun isSafeSharedUri(uri: Uri): Boolean =
-        uri.scheme == "content" && uri.authority != "$packageName.fileprovider"
+        uri.scheme == "content" && uri.authority?.substringAfterLast('@') != "$packageName.fileprovider"
 }

@@ -2,11 +2,16 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+# The build only reads the repository. Stated here so it does not depend on the repository's default.
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false # Gradle runs third-party code; don't leave the token where it can read it
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

@@ -55,7 +55,14 @@ object OpenRouter {
     /** Upper bound for reading one fill-up across all the models tried. */
     private const val TIME_LIMIT_MS = 120_000L
 
+    /**
+     * How long the list of free models is reused. Free models come and go, and one listed at price 0 can
+     * get a price later, so the list must not live as long as the app process (which can be days).
+     */
+    private const val FREE_CACHE_MS = 60 * 60_000L
+
     @Volatile private var freeCache: List<ModelInfo>? = null
+    @Volatile private var freeCacheAt = 0L
 
     private suspend fun call(path: String, apiKey: String?, body: String?): String = withContext(Dispatchers.IO) {
         val conn = URL(BASE + path).openConnection() as HttpURLConnection
@@ -102,7 +109,10 @@ object OpenRouter {
 
     /** Free models currently offered by OpenRouter (prompt + completion price both 0). */
     suspend fun freeModels(force: Boolean = false): List<ModelInfo> = withContext(Dispatchers.IO) {
-        freeCache?.takeIf { !force }?.let { return@withContext it }
+        // A negative age means the clock was set back: treat the list as old instead of keeping it for longer.
+        val age = System.currentTimeMillis() - freeCacheAt
+        val fresh = age >= 0 && age < FREE_CACHE_MS
+        freeCache?.takeIf { !force && fresh }?.let { return@withContext it }
         val data = JSONObject(call("/models", null, null)).getJSONArray("data")
         val out = ArrayList<ModelInfo>()
         for (i in 0 until data.length()) {
@@ -120,6 +130,7 @@ object OpenRouter {
             out += ModelInfo(id, image)
         }
         freeCache = out
+        freeCacheAt = System.currentTimeMillis()
         out
     }
 
