@@ -49,5 +49,5 @@ Keep a private backup of the keystore and password. To release:
 3. Run Actions > Release with version `vx.y.z`. It stops if the version, `versionCode` or changelog section doesn't match.
 
 ## Build
-Open in Android Studio, or `./gradlew testDebugUnitTest assembleDebug`. CI runs the tests and builds a debug APK on every push (Actions > Build APK).
+Open in Android Studio, or `./gradlew testDebugUnitTest assembleDebug`. CI runs the tests and builds a debug APK for every pull request and every push to `main` (Actions > Build APK).
 Don't install a debug APK over a release one: they are signed with different keys.
