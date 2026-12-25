@@ -7,14 +7,16 @@ import com.gazai.fuel.data.Vehicle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 
 class FillRulesTest {
     private fun parsed(
         volume: Double? = null, volumeUnit: String? = null, total: Double? = null, price: Double? = null,
-        odometer: Double? = null, odometerUnit: String? = null,
+        odometer: Double? = null, odometerUnit: String? = null, date: LocalDate? = null,
     ) = ParsedFill(
-        vehicle = null, date = null, odometer = odometer, odometerUnit = odometerUnit, volume = volume,
+        vehicle = null, date = date, odometer = odometer, odometerUnit = odometerUnit, volume = volume,
         volumeUnit = volumeUnit, totalCost = total, pricePerUnit = price, fullTank = null, station = null,
     )
 
@@ -45,8 +47,11 @@ class FillRulesTest {
 
     // ---- problem ----
 
-    private fun problem(p: ParsedFill, tank: Double? = null, lastPrice: Double? = null) =
-        FillRules.problem(p, FillRules.resolve(p, imperial = false), tank, lastPrice, imperial = false)
+    private val today = LocalDate.of(2026, 12, 31)
+
+    private fun problem(
+        p: ParsedFill, tank: Double? = null, lastPrice: Double? = null, lastOdometer: Double? = null, imperial: Boolean = false,
+    ) = FillRules.problem(p, FillRules.resolve(p, imperial), tank, lastPrice, lastOdometer, today, imperial)
 
     @Test
     fun plausibleReadingHasNoProblem() {
@@ -69,6 +74,56 @@ class FillRulesTest {
         // "1,050" misread as 1.05 for 40 L when fuel costs about 24 per liter.
         assertNotNull(problem(parsed(volume = 40.0, total = 1.05), lastPrice = 24.0))
         assertNull(problem(parsed(volume = 40.0, total = 1000.0), lastPrice = 24.0))
+    }
+
+    private fun dated(date: LocalDate?) = problem(parsed(volume = 40.0, total = 80.0, date = date))
+
+    @Test
+    fun dateInTheFutureIsFlagged() {
+        // The first day after today, across a year change, and a misread year.
+        assertTrue(dated(LocalDate.of(2027, 1, 1))!!.contains("2027-01-01"))
+        assertNotNull(dated(LocalDate.of(2062, 12, 30)))
+    }
+
+    @Test
+    fun todayAnEarlierDateOrNoDatePasses() {
+        assertNull(dated(today))
+        assertNull(dated(today.minusDays(1)))
+        assertNull(dated(LocalDate.of(2025, 12, 31)))
+        assertNull(dated(null))
+    }
+
+    private fun driven(odometer: Double?, last: Double?, unit: String? = "km", imperial: Boolean = false) =
+        problem(parsed(volume = 40.0, volumeUnit = "L", total = 80.0, odometer = odometer, odometerUnit = unit), lastOdometer = last, imperial = imperial)
+
+    @Test
+    fun odometerBelowTheLastReadingIsFlagged() {
+        assertEquals("The AI read 1234 km on the odometer, less than your earlier reading of 12340 km.", driven(1234.0, last = 12340.0))
+        assertNotNull(driven(12339.9, last = 12340.0))
+    }
+
+    @Test
+    fun sameOrHigherOdometerPasses() {
+        assertNull(driven(12340.0, last = 12340.0))
+        assertNull(driven(12700.0, last = 12340.0))
+    }
+
+    @Test
+    fun odometerNeedsTwoReadingsToCompare() {
+        // The vehicle has no earlier reading, or the AI didn't read one.
+        assertNull(driven(5.0, last = null))
+        assertNull(driven(null, last = 12340.0))
+    }
+
+    @Test
+    fun odometerIsComparedInTheSameUnit() {
+        // 8000 mi is 12875 km: more than 12340 km although the number is smaller.
+        assertNull(driven(8000.0, last = 12340.0, unit = "mi"))
+        assertNull(driven(100.0, last = 100 * Units.KM_PER_MI, unit = null, imperial = true))
+        assertEquals(
+            "The AI read 99 mi on the odometer, less than your earlier reading of 100 mi.",
+            driven(99.0, last = 100 * Units.KM_PER_MI, unit = "mi", imperial = true),
+        )
     }
 
     // ---- matchVehicle ----

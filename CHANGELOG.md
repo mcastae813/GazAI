@@ -2,16 +2,33 @@
 
 All notable changes to GazAI. Versions follow the GitHub release tags.
 
-## Unreleased
+## 0.4.1
 
 ### Security
 - A photo shared to GazAI is only opened from another app's `content://` link. A `file://` link, or one pointing at
   GazAI's own photo cache, is ignored, so another app can't make GazAI read its own files and send them to the AI
 
+### Changed
+- A photo or text shared from another app fills in the form and waits for you to tap Save. It is never added
+  automatically any more, whatever the auto-save setting says, so another app can't add a fill-up on its own
+- An AI reading with a date in the future, or an odometer below the vehicle's last reading, is no longer saved
+  automatically; you're asked to check it
+
 ### Fixed
 - Text shared from an app that sends it as formatted text is no longer dropped
 - A tank size of 0 or less is refused; it made every AI reading look bigger than the tank, so none was saved automatically
 - The empty Log pointed at a "Vehicles" tab; it is the Garage tab
+- The list of free AI models is downloaded again once it is an hour old. It used to stay the same for as long as
+  Android kept GazAI running, with models that were withdrawn or no longer free. If the download fails, the last list
+  is used
+- With GazAI left open overnight, the empty Fuel up and service forms kept the date of the day before; they now move
+  to today when you come back, unless you typed something
+
+### Build and release
+- The release build runs fixed versions of its GitHub Actions, checks the Gradle download against its checksum and no
+  longer leaves its GitHub token on disk while it builds
+- Every pull request, including those from forks, is built, tested and checked with Android lint, with read-only access
+- Dependabot proposes dependency updates once a month
 
 ## 0.4.0 - 2026-11-07
 

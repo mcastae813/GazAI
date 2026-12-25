@@ -1,6 +1,11 @@
 name: Build APK
+# Pull requests build once, through pull_request, whether they come from this repository, from Dependabot or
+# from a fork; push only covers main. Keep it pull_request: pull_request_target would run a fork's code with
+# this repository's secrets. The ruleset on main requires the check named "build", so the job keeps that name.
 on:
   push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 # The build only reads the repository. Stated here so it does not depend on the repository's default.
 permissions:
@@ -17,12 +22,14 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew testDebugUnitTest assembleDebug --no-daemon
+      - run: ./gradlew testDebugUnitTest lintDebug assembleDebug --no-daemon
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: test-reports
-          path: app/build/reports/tests/
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.*
       - uses: actions/upload-artifact@v7
         with:
           name: gazai-debug-apk

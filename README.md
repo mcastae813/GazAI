@@ -18,7 +18,8 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 - Stats: km/L, L/100km or mpg for the last fill-up vs. your average and the previous one, best/worst, trend chart, monthly spend, cost per km
 - Service log with last maintenance and next-due reminders
 - Fix or delete any fill-up from the Log
-- Type a note ("filled the bike 8.2 L for 15.40, 12340 km") or share a receipt photo/text from any app
+- Type a note ("filled the bike 8.2 L for 15.40, 12340 km")
+- Share a receipt photo or text from any app: GazAI reads it and fills in the form, and nothing is added until you tap Save
 - Metric/imperial, fill-ups stored on the phone (Room), your own free OpenRouter key
 
 ## Setup
@@ -49,5 +50,5 @@ Keep a private backup of the keystore and password. To release:
 3. Run Actions > Release with version `vx.y.z`. It stops if the version, `versionCode` or changelog section doesn't match.
 
 ## Build
-Open in Android Studio, or `./gradlew testDebugUnitTest assembleDebug`. CI runs the tests and builds a debug APK on every push (Actions > Build APK).
+Open in Android Studio, or `./gradlew testDebugUnitTest assembleDebug`. CI runs the tests and Android lint and builds a debug APK for every pull request and every push to `main` (Actions > Build APK).
 Don't install a debug APK over a release one: they are signed with different keys.

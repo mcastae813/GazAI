@@ -95,7 +95,8 @@ fun SettingsScreen(vm: AppViewModel) {
         if (saved) Text("Saved.", color = MaterialTheme.colorScheme.primary)
 
         Text(
-            "Tip: share a receipt photo or text from any app to GazAI and it will be read automatically.\n\n" +
+            "Tip: share a receipt photo or text from any app to GazAI and it fills in the form for you. " +
+                "Shared items are never added automatically: check the details and tap Save.\n\n" +
                 "Privacy: your fill-ups and vehicles are stored on this phone (and in your Android backup), but your key is left out of " +
                 "Android's cloud backup. Each photo or note GazAI reads is sent to OpenRouter and on to a free model " +
                 "provider, along with your vehicles' names, year, make and model (never the plate). Free " +

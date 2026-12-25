@@ -16,7 +16,9 @@ jobs:
       # Passed through the environment, never pasted into scripts, so the input can't inject shell code.
       TAG: ${{ github.event.inputs.version || github.ref_name }}
     steps:
-      - uses: actions/checkout@v7
+      # This job holds the signing key, so actions are pinned to a commit: a tag can be moved to other code.
+      # Dependabot updates the SHA and the version behind it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # tags, to compare versionCode with the previous release
           # This job's token can write to the repository. Don't keep it on disk while Gradle runs
@@ -44,11 +46,11 @@ jobs:
             fi
           fi
           echo "VER=$VER" >> "$GITHUB_ENV"
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - name: Load signing key
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}

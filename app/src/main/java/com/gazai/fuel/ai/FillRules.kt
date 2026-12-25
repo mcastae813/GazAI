@@ -3,6 +3,8 @@ package com.gazai.fuel.ai
 import com.gazai.fuel.data.Units
 import com.gazai.fuel.data.Vehicle
 import com.gazai.fuel.fmt
+import com.gazai.fuel.plain
+import java.time.LocalDate
 import kotlin.math.abs
 
 /** An AI reading in metric, with liters or cost worked out from the unit price when one is missing. */
@@ -47,13 +49,16 @@ object FillRules {
 
     /**
      * Why a reading shouldn't be saved without the user checking it, or null when it looks plausible.
-     * [lastPricePerLiter] is from the most recent saved fill-up, if any.
+     * [lastPricePerLiter] is from the most recent saved fill-up, if any. [lastOdometerKm] is the vehicle's last
+     * odometer reading up to the date of this one, if any. [today] is the current day on the phone.
      */
     fun problem(
         p: ParsedFill,
         r: ResolvedFill,
         tankLiters: Double?,
         lastPricePerLiter: Double?,
+        lastOdometerKm: Double?,
+        today: LocalDate,
         imperial: Boolean,
     ): String? {
         val liters = r.liters ?: return null
@@ -72,6 +77,11 @@ object FillRules {
         if (lastPricePerLiter != null && lastPricePerLiter > 0 && liters > 0) {
             val ratio = total / liters / lastPricePerLiter
             if (ratio < 0.5 || ratio > 2.0) return "That works out to a very different fuel price from your last fill-up."
+        }
+        if (p.date != null && p.date.isAfter(today)) return "The AI read a date in the future (${p.date})."
+        if (r.odometerKm != null && lastOdometerKm != null && r.odometerKm < lastOdometerKm) {
+            fun dist(km: Double) = if (imperial) "${plain(km / Units.KM_PER_MI, 1)} mi" else "${plain(km, 1)} km"
+            return "The AI read ${dist(r.odometerKm)} on the odometer, less than your earlier reading of ${dist(lastOdometerKm)}."
         }
         return null
     }
