@@ -8,6 +8,10 @@ All notable changes to GazAI. Versions follow the GitHub release tags.
 - A photo shared to GazAI is only opened from another app's `content://` link. A `file://` link, or one pointing at
   GazAI's own photo cache, is ignored, so another app can't make GazAI read its own files and send them to the AI
 
+### Changed
+- A photo or text shared from another app fills in the form and waits for you to tap Save. It is never added
+  automatically any more, whatever the auto-save setting says, so another app can't add a fill-up on its own
+
 ### Fixed
 - Text shared from an app that sends it as formatted text is no longer dropped
 - A tank size of 0 or less is refused; it made every AI reading look bigger than the tank, so none was saved automatically

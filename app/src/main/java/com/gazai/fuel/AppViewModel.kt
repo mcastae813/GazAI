@@ -92,6 +92,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private var analysis: Job? = null
 
+    /** What another app shared into the form. A reading that used any of it is never saved without a tap on Save. */
+    private var sharedNote = false
+    private var sharedImage: Uri? = null
+
     fun defaultVehicle(): Vehicle? = defaultVehicleIn(vehicles.value)
 
     fun currentVehicle(): Vehicle? = currentVehicleIn(vehicles.value)
@@ -289,9 +293,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         pendingAutoCamera = false
         tab = 0
         if (editing != null) cancelEdit()
-        if (text != null) note = text
-        if (uri != null) imageUri = uri
-        if (settings.apiKey.isNotBlank()) analyze()
+        if (text != null) { note = text; sharedNote = true }
+        if (uri != null) { imageUri = uri; sharedImage = uri }
+        if (settings.apiKey.isNotBlank()) analyze(fromShare = true)
     }
 
     fun clearForm() {
@@ -299,6 +303,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         date = LocalDate.now().toString(); fullTank = true; fromAi = false
         formDay = date
         editing = null; vehiclePicked = false
+        sharedNote = false; sharedImage = null
     }
 
     /**
@@ -339,7 +344,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun cancelAnalysis() { analysis?.cancel() }
 
-    fun analyze() {
+    /** [fromShare]: another app started this, not a tap in GazAI. */
+    fun analyze(fromShare: Boolean = false) {
         if (busy) return
         if (note.isBlank() && imageUri == null) {
             error = "Type a note or take a photo first."; return
@@ -349,6 +355,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val uri = imageUri
                 val text = note
+                // Also true when the user has a shared item read later, e.g. again after a failed try.
+                val shared = fromShare || (sharedNote && text.isNotBlank()) || (uri != null && uri == sharedImage)
                 var dataUri: String? = null
                 var ocr: String? = null
                 if (uri != null) {
@@ -376,7 +384,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     vehicles = list,
                     today = LocalDate.now(),
                 )
-                applyParsed(result.fill, result.model, text, list)
+                applyParsed(result.fill, result.model, text, list, shared)
             } catch (e: CancellationException) {
                 if (editing == null) message = "Stopped. Type the details below, or try again."
                 throw e
@@ -389,7 +397,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun applyParsed(p: ParsedFill, model: String, noteText: String, list: List<Vehicle>) {
+    private suspend fun applyParsed(p: ParsedFill, model: String, noteText: String, list: List<Vehicle>, shared: Boolean) {
         val imperial = settings.imperial
         // A pump photo says nothing about which vehicle it is, so only a typed note may choose one,
         // and never over a vehicle the user picked.
@@ -418,7 +426,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val readBy = " (read by ${model.substringAfter('/')})"
         when {
             problem != null -> message = "$problem Check the numbers and tap Save.$readBy"
-            editing == null && settings.autoSave && r.liters != null && r.totalCost != null && vehicle != null ->
+            editing == null && settings.autoSave && !shared && r.liters != null && r.totalCost != null && vehicle != null ->
                 saveNow(auto = true, suffix = readBy)
             else -> message = "Check the details below and tap Save.$readBy"
         }
