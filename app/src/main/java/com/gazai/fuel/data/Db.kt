@@ -46,6 +46,13 @@ interface FuelDao {
     @Query("SELECT * FROM fuel_entries ORDER BY dateMillis DESC, id DESC LIMIT 1")
     suspend fun lastEntryAnyVehicle(): FuelEntry?
 
+    /** Odometer (km) of the vehicle's most recent fill-up that has one, among those dated before [beforeMillis]. */
+    @Query(
+        "SELECT odometerKm FROM fuel_entries WHERE vehicleId = :vehicleId AND odometerKm IS NOT NULL " +
+            "AND dateMillis < :beforeMillis ORDER BY dateMillis DESC, odometerKm DESC LIMIT 1",
+    )
+    suspend fun lastOdometer(vehicleId: Long, beforeMillis: Long): Double?
+
     @Insert
     suspend fun insertEntry(e: FuelEntry): Long
 

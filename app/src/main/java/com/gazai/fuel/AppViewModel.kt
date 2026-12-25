@@ -398,7 +398,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         val r = FillRules.resolve(p, imperial)
 
-        date = (p.date ?: LocalDate.now()).toString()
+        val today = LocalDate.now()
+        val day = p.date ?: today
+        date = day.toString()
         odometer = r.odometerKm?.let { fmt(if (imperial) it / Units.KM_PER_MI else it, 0) } ?: ""
         volume = r.liters?.let { plain(if (imperial) it / Units.L_PER_GAL else it) } ?: ""
         cost = r.totalCost?.let { fmt(it) } ?: ""
@@ -409,7 +411,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val vehicle = currentVehicleIn(list)
         val last = vehicle?.let { dao.lastEntry(it.id) } ?: dao.lastEntryAnyVehicle()
         val lastPrice = last?.takeIf { it.liters > 0 }?.let { it.totalCost / it.liters }
-        val problem = FillRules.problem(p, r, vehicle?.tankLiters, lastPrice, imperial)
+        // Only readings up to the end of that day count, so a receipt entered late isn't compared with newer ones.
+        val dayEnd = day.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val lastOdometer = vehicle?.let { dao.lastOdometer(it.id, dayEnd) }
+        val problem = FillRules.problem(p, r, vehicle?.tankLiters, lastPrice, lastOdometer, today, imperial)
         val readBy = " (read by ${model.substringAfter('/')})"
         when {
             problem != null -> message = "$problem Check the numbers and tap Save.$readBy"
