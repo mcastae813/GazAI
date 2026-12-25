@@ -34,6 +34,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.gazai.fuel.AppViewModel
 import com.gazai.fuel.data.FuelEntry
 import com.gazai.fuel.data.MaintenanceRecord
@@ -146,6 +148,8 @@ private fun ServiceLog(vm: AppViewModel) {
     var vehicleId by remember { mutableStateOf<Long?>(null) }
     var type by remember { mutableStateOf("") }
     var date by remember { mutableStateOf(LocalDate.now().toString()) }
+    // The date the empty form was given, to tell a date nobody touched from one the user typed.
+    var formDay by remember { mutableStateOf(date) }
     var odo by remember { mutableStateOf("") }
     var cost by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
@@ -155,6 +159,15 @@ private fun ServiceLog(vm: AppViewModel) {
     val unit = if (s.imperial) "mi" else "km"
     val decimal = KeyboardOptions(keyboardType = KeyboardType.Decimal)
     val target = vehicles.firstOrNull { it.id == vehicleId } ?: vm.defaultVehicle()
+
+    // The app came back to the front, maybe on a later day than this form was opened: move an untouched form
+    // to today, like the Fuel up form (AppViewModel.refreshFormDate).
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (date == formDay && listOf(type, odo, cost, nextDue, notes).all { it.isBlank() }) {
+            formDay = LocalDate.now().toString()
+            date = formDay
+        }
+    }
 
     confirmDelete?.let { m ->
         val vName = vehicles.firstOrNull { it.id == m.vehicleId }?.name ?: "?"
@@ -205,6 +218,7 @@ private fun ServiceLog(vm: AppViewModel) {
                                 if (err == null) {
                                     adding = false; type = ""; odo = ""; cost = ""; notes = ""; nextDue = ""
                                     date = LocalDate.now().toString()
+                                    formDay = date
                                 }
                             }) { Text("Save") }
                             TextButton(onClick = { adding = false; err = null }) { Text("Cancel") }
