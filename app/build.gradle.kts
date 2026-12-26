@@ -7,6 +7,7 @@ plugins {
 android {
     namespace = "com.gazai.fuel"
     compileSdk = 37
+    compileSdkMinor = 1 // Compose 1.13.1 needs Android 37.1 to compile; this does not change where the app runs
 
     defaultConfig {
         applicationId = "com.gazai.fuel"
