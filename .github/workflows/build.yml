@@ -42,20 +42,23 @@ jobs:
           "$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >/tmp/t/emu.log 2>&1 &
           ADB="$ANDROID_HOME/platform-tools/adb"
           timeout 420 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 /tmp/t/emu.log; exit 1; }
-          show() { sleep 12; "$ADB" exec-out screencap -p > "/tmp/t/$1.png"; echo "$1 pid: $("$ADB" shell pidof com.gazai.fuel)"; "$ADB" shell dumpsys activity activities | grep -m1 ResumedActivity || true; }
-          "$ADB" install -r /tmp/t/old.apk && "$ADB" logcat -c && "$ADB" shell am start -W -n com.gazai.fuel/.MainActivity && show 1-old
-          "$ADB" root; sleep 3; "$ADB" wait-for-device
+          keytool -genkeypair -keystore /tmp/t/k.jks -storepass android -keypass android -alias t -keyalg RSA -validity 30 -dname CN=t 2>/dev/null
+          for f in old new; do "$BT/apksigner" sign --ks /tmp/t/k.jks --ks-pass pass:android "/tmp/t/$f.apk"; done
+          show() { sleep "$2"; "$ADB" exec-out screencap -p > "/tmp/t/$1.png"; echo "$1 pid: $("$ADB" shell pidof com.gazai.fuel)"; }
+          tabs() { show "$1-1-fuel" 12; n=2; for x in 92 158 223 289; do "$ADB" shell input tap $x 572; show "$1-$n-tab" 5; n=$((n+1)); done; }
           DB=/data/data/com.gazai.fuel/databases/gazai.db
+          sq() { "$ADB" shell "sqlite3 $DB \"$1\""; }
+          "$ADB" install -r /tmp/t/old.apk; "$ADB" shell am start -W -n com.gazai.fuel/.MainActivity; sleep 12
+          "$ADB" root; sleep 3; "$ADB" wait-for-device
           "$ADB" shell am force-stop com.gazai.fuel
-          "$ADB" shell "sqlite3 $DB \"PRAGMA user_version; SELECT identity_hash FROM room_master_table; SELECT COUNT(*) FROM vehicles\"" || true
-          "$ADB" shell "sqlite3 $DB \"INSERT INTO vehicles (name, type) VALUES ('Kept car', 'car')\"" || true
+          sq "INSERT INTO vehicles (id, name, type) VALUES (1, 'Kept car', 'car'); INSERT INTO fuel_entries (vehicleId, dateMillis, odometerKm, liters, totalCost, fullTank, station, source) VALUES (1, 1790000000000, 10000, 40, 50, 1, 'A', 'manual'), (1, 1791000000000, 10500, 42, 53, 1, 'B', 'manual')"
+          "$ADB" shell am start -W -n com.gazai.fuel/.MainActivity; tabs old
+          "$ADB" shell am force-stop com.gazai.fuel
           "$ADB" install -r /tmp/t/new.apk
-          "$ADB" logcat -c; "$ADB" shell am start -W -n com.gazai.fuel/.MainActivity; show 2-new
-          "$ADB" shell dumpsys package com.gazai.fuel | grep -m3 -E "versionCode|lastUpdateTime|firstInstallTime"
-          i=3; for x in 324 540 756 972; do "$ADB" shell input tap $x 2200; show "$i-new-tab"; i=$((i+1)); done
+          "$ADB" logcat -c; "$ADB" shell am start -W -n com.gazai.fuel/.MainActivity; tabs new
           "$ADB" shell pidof com.gazai.fuel
           "$ADB" shell am force-stop com.gazai.fuel
-          "$ADB" shell "sqlite3 $DB \"PRAGMA user_version; SELECT identity_hash FROM room_master_table; SELECT name FROM vehicles\"" || true
+          sq "PRAGMA user_version; SELECT identity_hash FROM room_master_table; SELECT name FROM vehicles; SELECT COUNT(*) FROM fuel_entries"
           echo "crashes:"; "$ADB" logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |Room cannot verify" | head -30 || true
           "$ADB" emu kill || true
       - uses: actions/upload-artifact@v7
