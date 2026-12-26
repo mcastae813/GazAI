@@ -27,7 +27,6 @@ jobs:
       - run: ./gradlew testDebugUnitTest lintDebug assembleDebug --no-daemon
       - name: Temporary check of the release build and of an update on an emulator
         run: |
-          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           mkdir -p /tmp/t && cp app/build/outputs/apk/debug/app-debug.apk /tmp/t/new.apk
           git fetch -q --depth 1 origin 91a8c44070b9c94a1ca8044bfd19ba04680b8a87
@@ -35,6 +34,7 @@ jobs:
           (cd /tmp/t/main && ./gradlew assembleDebug --no-daemon -q && cp app/build/outputs/apk/debug/app-debug.apk /tmp/t/old.apk)
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
           SM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | tail -1)
           IMG="system-images;android-35;google_apis;x86_64"
           (yes || true) | "$SM/sdkmanager" "$IMG" emulator platform-tools >/dev/null
@@ -49,8 +49,11 @@ jobs:
           "$ADB" shell am force-stop com.gazai.fuel
           "$ADB" shell "sqlite3 $DB \"PRAGMA user_version; SELECT identity_hash FROM room_master_table; SELECT COUNT(*) FROM vehicles\"" || true
           "$ADB" shell "sqlite3 $DB \"INSERT INTO vehicles (name, type) VALUES ('Kept car', 'car')\"" || true
-          "$ADB" install -r /tmp/t/new.apk && "$ADB" logcat -c && "$ADB" shell am start -W -n com.gazai.fuel/.MainActivity && show 2-new
+          "$ADB" install -r /tmp/t/new.apk
+          "$ADB" logcat -c; "$ADB" shell am start -W -n com.gazai.fuel/.MainActivity; show 2-new
+          "$ADB" shell dumpsys package com.gazai.fuel | grep -m3 -E "versionCode|lastUpdateTime|firstInstallTime"
           i=3; for x in 324 540 756 972; do "$ADB" shell input tap $x 2200; show "$i-new-tab"; i=$((i+1)); done
+          "$ADB" shell pidof com.gazai.fuel
           "$ADB" shell am force-stop com.gazai.fuel
           "$ADB" shell "sqlite3 $DB \"PRAGMA user_version; SELECT identity_hash FROM room_master_table; SELECT name FROM vehicles\"" || true
           echo "crashes:"; "$ADB" logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |Room cannot verify" | head -30 || true
