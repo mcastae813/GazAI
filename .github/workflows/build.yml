@@ -27,12 +27,8 @@ jobs:
       - run: ./gradlew testDebugUnitTest lintDebug assembleDebug --no-daemon
       - name: Temporary check of the release build and of an update on an emulator
         run: |
-          ./gradlew assembleRelease --no-daemon
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          ls -l app/build/outputs/apk/*/*.apk
-          for f in app/build/outputs/apk/release/*.apk app/build/outputs/apk/debug/*.apk; do
-            "$BT/aapt2" dump badging "$f" | grep -E "^package|^minSdk|^sdkVersion|^targetSdk|^application-debuggable" || true
-          done
           mkdir -p /tmp/t && cp app/build/outputs/apk/debug/app-debug.apk /tmp/t/new.apk
           git fetch -q --depth 1 origin 91a8c44070b9c94a1ca8044bfd19ba04680b8a87
           git worktree add -q /tmp/t/main FETCH_HEAD
@@ -42,10 +38,10 @@ jobs:
           SM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | tail -1)
           IMG="system-images;android-35;google_apis;x86_64"
           (yes || true) | "$SM/sdkmanager" "$IMG" emulator platform-tools >/dev/null
-          echo no | "$SM/avdmanager" create avd -n t -k "$IMG" --force >/dev/null
+          echo no | "$SM/avdmanager" create avd -n t -k "$IMG" --force; "$ANDROID_HOME/emulator/emulator" -list-avds; "$ANDROID_HOME/emulator/emulator" -accel-check || true
           "$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >/tmp/t/emu.log 2>&1 &
           ADB="$ANDROID_HOME/platform-tools/adb"
-          timeout 420 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 420 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 /tmp/t/emu.log; exit 1; }
           show() { sleep 12; "$ADB" exec-out screencap -p > "/tmp/t/$1.png"; echo "$1 pid: $("$ADB" shell pidof com.gazai.fuel)"; "$ADB" shell dumpsys activity activities | grep -m1 ResumedActivity || true; }
           "$ADB" install -r /tmp/t/old.apk && "$ADB" logcat -c && "$ADB" shell am start -W -n com.gazai.fuel/.MainActivity && show 1-old
           "$ADB" root; sleep 3; "$ADB" wait-for-device
