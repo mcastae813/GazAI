@@ -14,7 +14,7 @@ updates:
     schedule:
       interval: monthly
     groups:
-      # Kotlin, the Compose compiler plugin and KSP must move together: KSP's version embeds Kotlin's.
+      # Kotlin's Compose compiler plugin (it also sets the Kotlin version) and KSP are tested together.
       kotlin:
         patterns:
           - "org.jetbrains.kotlin.*"
