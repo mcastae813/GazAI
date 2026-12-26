@@ -21,8 +21,49 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic # the MIT-licensed cache; the default one has its own terms of use
       - run: ./gradlew testDebugUnitTest lintDebug assembleDebug --no-daemon
+      - name: Temporary check of the release build and of an update on an emulator
+        run: |
+          ./gradlew assembleRelease --no-daemon
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          ls -l app/build/outputs/apk/*/*.apk
+          for f in app/build/outputs/apk/release/*.apk app/build/outputs/apk/debug/*.apk; do
+            "$BT/aapt2" dump badging "$f" | grep -E "^package|^minSdk|^sdkVersion|^targetSdk|^application-debuggable" || true
+          done
+          mkdir -p /tmp/t && cp app/build/outputs/apk/debug/app-debug.apk /tmp/t/new.apk
+          git fetch -q --depth 1 origin 91a8c44070b9c94a1ca8044bfd19ba04680b8a87
+          git worktree add -q /tmp/t/main FETCH_HEAD
+          (cd /tmp/t/main && ./gradlew assembleDebug --no-daemon -q && cp app/build/outputs/apk/debug/app-debug.apk /tmp/t/old.apk)
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | tail -1)
+          IMG="system-images;android-35;google_apis;x86_64"
+          (yes || true) | "$SM/sdkmanager" "$IMG" emulator platform-tools >/dev/null
+          echo no | "$SM/avdmanager" create avd -n t -k "$IMG" --force >/dev/null
+          "$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >/tmp/t/emu.log 2>&1 &
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          timeout 420 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          show() { sleep 12; "$ADB" exec-out screencap -p > "/tmp/t/$1.png"; echo "$1 pid: $("$ADB" shell pidof com.gazai.fuel)"; "$ADB" shell dumpsys activity activities | grep -m1 ResumedActivity || true; }
+          "$ADB" install -r /tmp/t/old.apk && "$ADB" logcat -c && "$ADB" shell am start -W -n com.gazai.fuel/.MainActivity && show 1-old
+          "$ADB" root; sleep 3; "$ADB" wait-for-device
+          DB=/data/data/com.gazai.fuel/databases/gazai.db
+          "$ADB" shell am force-stop com.gazai.fuel
+          "$ADB" shell "sqlite3 $DB \"PRAGMA user_version; SELECT identity_hash FROM room_master_table; SELECT COUNT(*) FROM vehicles\"" || true
+          "$ADB" shell "sqlite3 $DB \"INSERT INTO vehicles (name, type) VALUES ('Kept car', 'car')\"" || true
+          "$ADB" install -r /tmp/t/new.apk && "$ADB" logcat -c && "$ADB" shell am start -W -n com.gazai.fuel/.MainActivity && show 2-new
+          i=3; for x in 324 540 756 972; do "$ADB" shell input tap $x 2200; show "$i-new-tab"; i=$((i+1)); done
+          "$ADB" shell am force-stop com.gazai.fuel
+          "$ADB" shell "sqlite3 $DB \"PRAGMA user_version; SELECT identity_hash FROM room_master_table; SELECT name FROM vehicles\"" || true
+          echo "crashes:"; "$ADB" logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |Room cannot verify" | head -30 || true
+          "$ADB" emu kill || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: temporary-check
+          path: /tmp/t/*.png
       - uses: actions/upload-artifact@v7
         if: always()
         with:
