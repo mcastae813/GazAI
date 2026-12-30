@@ -272,10 +272,8 @@ private fun ServiceLog(vm: AppViewModel) {
                     Panel(gap = 8.dp) {
                         Field(type, { type = it }, "What was done")
                         Field(date, { date = it }, "Date (YYYY-MM-DD)")
-                        FieldPair(
-                            { m -> Field(odo, { odo = it }, "Odometer (${s.distanceUnit})", m, hint = "Optional", keyboard = decimal) },
-                            { m -> Field(cost, { cost = it }, "Cost (${s.currencyLabel})", m, hint = "Optional", keyboard = decimal) },
-                        )
+                        Field(odo, { odo = it }, "Odometer (${s.distanceUnit})", hint = "Optional", keyboard = decimal)
+                        Field(cost, { cost = it }, "Cost (${s.currencyLabel})", hint = "Optional", keyboard = decimal)
                         Field(
                             nextDue, { nextDue = it }, "Next due at (${s.distanceUnit})",
                             hint = "Optional, the odometer reading for the next one", keyboard = decimal,
