@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
@@ -128,18 +130,23 @@ fun Notice(text: String, error: Boolean = false, content: (@Composable ColumnSco
     }
 }
 
+/** Narrower than Material's, so two buttons with an icon fit next to each other. */
+private val buttonPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+
 @Composable
 private fun ButtonLabel(text: String, icon: ImageVector?) {
     if (icon != null) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(8.dp))
     }
     Text(text, textAlign = TextAlign.Center)
 }
 
 @Composable
 fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = null) {
-    Button(onClick, modifier.heightIn(min = 52.dp), enabled = enabled, shape = MaterialTheme.shapes.medium) {
+    Button(
+        onClick, modifier.heightIn(min = 52.dp), enabled = enabled, shape = MaterialTheme.shapes.medium, contentPadding = buttonPadding,
+    ) {
         ButtonLabel(text, icon)
     }
 }
@@ -152,6 +159,7 @@ fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ),
+        contentPadding = buttonPadding,
     ) { ButtonLabel(text, icon) }
 }
 
@@ -166,7 +174,13 @@ fun Choice(text: String, selected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     FilterChip(
         selected, onClick,
-        label = { Text(text, Modifier.padding(vertical = 8.dp), maxLines = 1, style = MaterialTheme.typography.bodyMedium) },
+        label = {
+            // Never as wide as the screen, so it shows that there are more choices next to a long name.
+            Text(
+                text, Modifier.padding(vertical = 8.dp).widthIn(max = 220.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
         leadingIcon = if (selected) ({ Icon(GazIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }) else null,
         shape = MaterialTheme.shapes.small,
         colors = FilterChipDefaults.filterChipColors(

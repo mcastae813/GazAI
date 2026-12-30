@@ -269,17 +269,19 @@ private fun ServiceLog(vm: AppViewModel) {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         serviceTypes.forEach { t -> Choice(t, type == t) { type = t } }
                     }
-                    Field(type, { type = it }, "What was done")
-                    Field(date, { date = it }, "Date (YYYY-MM-DD)")
-                    FieldPair(
-                        { m -> Field(odo, { odo = it }, "Odometer (${s.distanceUnit})", m, hint = "Optional", keyboard = decimal) },
-                        { m -> Field(cost, { cost = it }, "Cost (${s.currency})", m, hint = "Optional", keyboard = decimal) },
-                    )
-                    Field(
-                        nextDue, { nextDue = it }, "Next due at (${s.distanceUnit})",
-                        hint = "Optional, the odometer reading for the next one", keyboard = decimal,
-                    )
-                    Field(notes, { notes = it }, "Notes", hint = "Optional", minLines = 2)
+                    Panel(gap = 8.dp) {
+                        Field(type, { type = it }, "What was done")
+                        Field(date, { date = it }, "Date (YYYY-MM-DD)")
+                        FieldPair(
+                            { m -> Field(odo, { odo = it }, "Odometer (${s.distanceUnit})", m, hint = "Optional", keyboard = decimal) },
+                            { m -> Field(cost, { cost = it }, "Cost (${s.currencyLabel})", m, hint = "Optional", keyboard = decimal) },
+                        )
+                        Field(
+                            nextDue, { nextDue = it }, "Next due at (${s.distanceUnit})",
+                            hint = "Optional, the odometer reading for the next one", keyboard = decimal,
+                        )
+                        Field(notes, { notes = it }, "Notes", hint = "Optional", minLines = 2)
+                    }
                     err?.let { Notice(it, error = true) }
                     MainButton("Save service", {
                         val id = target?.id

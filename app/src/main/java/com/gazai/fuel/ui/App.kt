@@ -39,12 +39,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.gazai.fuel.AppViewModel
 import com.gazai.fuel.data.Settings
@@ -106,7 +108,7 @@ private fun BottomBar(tab: Int, onTab: (Int) -> Unit, onCamera: () -> Unit) {
                 Box(Modifier.width(76.dp), contentAlignment = Alignment.Center) {
                     Box(
                         Modifier.offset(y = (-4).dp).size(60.dp)
-                            .shadow(10.dp, CircleShape, ambientColor = colors.primary, spotColor = colors.primary)
+                            .dropShadow(CircleShape, Shadow(radius = 16.dp, color = colors.primary.copy(alpha = 0.33f), offset = DpOffset(0.dp, 6.dp)))
                             .clip(CircleShape).background(colors.primary)
                             .clickable(role = Role.Button, onClickLabel = "take a photo of the pump", onClick = onCamera),
                         contentAlignment = Alignment.Center,
@@ -150,6 +152,9 @@ fun Settings.distance(km: Double) =
 val Settings.distanceUnit get() = if (imperial) "mi" else "km"
 
 val Settings.volumeUnit get() = if (imperial) "gal" else "L"
+
+/** The currency for a label in brackets; it may end in a space, as in "CRC ". */
+val Settings.currencyLabel get() = currency.trim()
 
 fun Settings.money(v: Double) = "$currency${grouped(v, 2)}"
 

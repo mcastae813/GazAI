@@ -5,7 +5,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -135,19 +134,19 @@ fun AddScreen(vm: AppViewModel, takePhoto: () -> Unit) {
             if (editing == null) "Or type it in" else "Details",
             Modifier.padding(start = EDGE - PANEL_EDGE, top = 8.dp),
         )
-        FieldPair(
-            { m -> Field(vm.volume, { vm.volume = it }, "Fuel (${s.volumeUnit})", m, keyboard = decimal) },
-            { m -> Field(vm.cost, { vm.cost = it }, "Total cost (${s.currency})", m, keyboard = decimal) },
-        )
-        Field(
-            vm.odometer, { vm.odometer = it }, "Odometer (${s.distanceUnit})",
-            hint = "Optional, needed for ${s.efficiencyUnit}", keyboard = decimal,
-        )
-        FieldPair(
-            { m -> Field(vm.date, { vm.date = it }, "Date", m, hint = "YYYY-MM-DD") },
-            { m -> Field(vm.station, { vm.station = it }, "Station", m, hint = "Optional") },
-        )
-        Box(Modifier.padding(horizontal = EDGE - PANEL_EDGE)) {
+        Panel(gap = 8.dp) {
+            FieldPair(
+                { m -> Field(vm.volume, { vm.volume = it }, "Fuel (${s.volumeUnit})", m, keyboard = decimal) },
+                { m -> Field(vm.cost, { vm.cost = it }, "Cost (${s.currencyLabel})", m, keyboard = decimal) },
+            )
+            Field(
+                vm.odometer, { vm.odometer = it }, "Odometer (${s.distanceUnit})",
+                hint = "Optional, needed for ${s.efficiencyUnit}", keyboard = decimal,
+            )
+            FieldPair(
+                { m -> Field(vm.date, { vm.date = it }, "Date", m, hint = "YYYY-MM-DD") },
+                { m -> Field(vm.station, { vm.station = it }, "Station", m, hint = "Optional") },
+            )
             SwitchLine("Filled the tank completely", vm.fullTank) { vm.fullTank = it }
         }
         // Disabled while the AI is reading, so a slow answer can't add a second copy of a hand-typed fill-up.

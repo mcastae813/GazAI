@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -89,30 +90,32 @@ fun VehicleForm(vm: AppViewModel, existing: Vehicle?, onDone: () -> Unit, onCanc
             Choice("Car", type == "car") { type = "car" }
             Choice("Motorcycle", type == "motorcycle") { type = "motorcycle" }
         }
-        Field(make, { make = it }, "Make, e.g. Honda", keyboard = words)
-        Field(model, { model = it }, "Model, e.g. Civic or CB500F", keyboard = words)
-        FieldPair(
-            { m ->
-                Field(
-                    year, { year = it.filter(Char::isDigit).take(4) }, "Year", m, hint = "Optional",
-                    keyboard = KeyboardOptions(keyboardType = KeyboardType.Number),
-                )
-            },
-            { m ->
-                Field(
-                    tank, { tank = it }, "Tank (${s.volumeUnit})", m, hint = "Optional",
-                    keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                )
-            },
-        )
-        Column {
-            Text("Fuel")
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                fuelTypes.forEach { f -> Choice(f, fuel == f) { fuel = if (fuel == f) "" else f } }
-            }
+        Panel(gap = 8.dp) {
+            Field(make, { make = it }, "Make, e.g. Honda", keyboard = words)
+            Field(model, { model = it }, "Model, e.g. Civic or CB500F", keyboard = words)
+            FieldPair(
+                { m ->
+                    Field(
+                        year, { year = it.filter(Char::isDigit).take(4) }, "Year", m, hint = "Optional",
+                        keyboard = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    )
+                },
+                { m ->
+                    Field(
+                        tank, { tank = it }, "Tank (${s.volumeUnit})", m, hint = "Optional",
+                        keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    )
+                },
+            )
+            Column {
+                Text("Fuel")
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    fuelTypes.forEach { f -> Choice(f, fuel == f) { fuel = if (fuel == f) "" else f } }
+                }
         }
         Field(plate, { plate = it }, "Plate", hint = "Optional")
         Field(nickname, { nickname = it }, "Nickname", hint = "Optional, shown instead of the make and model", keyboard = words)
+        }
         err?.let { Notice(it, error = true) }
         MainButton(if (existing == null) "Add vehicle" else "Save changes", {
             err = vm.saveVehicle(existing, type, make, model, year, nickname, plate, fuel, tank, photo)
@@ -133,10 +136,21 @@ private fun FormPicture(photo: String?, type: String, onClick: () -> Unit) {
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        VehiclePicture(
-            photo, type, null, Modifier.fillMaxWidth().aspectRatio(if (photo == null) 1.9f else CARD_ASPECT), large = true,
-        )
-        PictureLabel(if (photo == null) "Add a picture" else "Change picture", Modifier.padding(12.dp))
+        if (photo == null) {
+            Column(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer).padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Icon(
+                    GazIcons.vehicle(type), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(width = 136.dp, height = 68.dp),
+                )
+                PictureLabel("Add a picture")
+            }
+        } else {
+            VehiclePicture(photo, type, null, Modifier.fillMaxWidth().aspectRatio(CARD_ASPECT), large = true)
+            PictureLabel("Change picture", Modifier.padding(12.dp))
+        }
     }
 }
 

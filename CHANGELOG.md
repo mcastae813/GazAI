@@ -2,6 +2,33 @@
 
 All notable changes to GazAI. Versions follow the GitHub release tags.
 
+## 0.5.0 - 2026-12-30
+
+### Added
+- A new look on every screen: light and calm, with your vehicle's picture across the top of the Garage, new icons and
+  its own lettering. There is a matching dark version, and the app follows your phone's setting as before
+- Your own picture for each vehicle is easy to find: on the large picture in the Garage, in each vehicle's menu, and in
+  the form when you add or edit a vehicle. Take a photo or choose one from the phone, move and zoom it until the right
+  part shows, replace it or remove it. Pictures stay on the phone and are never sent to the AI
+- The Garage shows each vehicle's average, and for your default vehicle also the cost per km or mile and what you spent
+  this month
+- "Type in a fill-up" in the Log goes straight to the form without opening the camera
+
+### Changed
+- The round camera button in the middle of the bottom bar replaces the Fuel up tab. It opens the camera right away. Close
+  the camera to pick a photo, write a note or type the numbers. If you had already started a fill-up, it takes you back to
+  that instead
+- In the Garage, tap a vehicle or its three dots to edit it, change its picture, make it the default or delete it
+- In the Log, tap a fill-up or service to edit or delete it. Fill-ups are grouped by month
+- In Stats, tap the vehicle's name to see another vehicle
+- Save settings appears at the bottom of Settings as soon as you change something
+- Large numbers have a comma for thousands, and dates in lists read like 28 Dec 2026
+
+### Fixed
+- A vehicle form you were filling in is no longer lost when Android closes GazAI while the camera or photo picker is open
+- On first start, an AI key you typed but didn't save is now saved together with your first vehicle
+- After saving a fill-up, the screen moves up to show the result, with Undo
+
 ## 0.4.2 - 2026-12-30
 
 ### Fixed

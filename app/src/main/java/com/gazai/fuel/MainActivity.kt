@@ -2,6 +2,7 @@ package com.gazai.fuel
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,6 +17,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // Android 15 forces edge-to-edge for targetSdk 35; this also makes the status bar icons match the theme.
         enableEdgeToEdge()
+        // The bottom bar has its own solid colour behind the system buttons, so Android needn't add a tint.
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handleIntent(intent) else vm.onRestored()
         setContent { GazTheme { App(vm) } }

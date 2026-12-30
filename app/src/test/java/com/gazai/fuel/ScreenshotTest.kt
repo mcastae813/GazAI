@@ -56,6 +56,17 @@ class ScreenshotTest : AppTestBase() {
     @Test fun garageDark() { garage(); phone("night"); open(3); shot("01-garage-dark") }
 
     @Test
+    fun garageSidewaysAndScrolledLight() {
+        garage()
+        val app = open(3)
+        phone("w740dp-h360dp-land")
+        app.recreate()
+        shot("01-garage-sideways-light")
+        compose.onNodeWithText("Add a vehicle").performScrollTo()
+        shot("01-garage-sideways-scrolled-light")
+    }
+
+    @Test
     fun garageSheets() {
         garage()
         open(3)

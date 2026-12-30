@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -69,7 +70,7 @@ fun rememberPicturePicker(type: String, onError: (String?) -> Unit, onPicked: (S
     var adjusting by rememberSaveable { mutableStateOf<String?>(null) }
     var importing by remember { mutableStateOf(false) }
 
-    fun import(uri: Uri, fromCamera: Boolean) {
+    fun bringIn(uri: Uri, fromCamera: Boolean) {
         scope.launch {
             importing = true
             try {
@@ -90,10 +91,10 @@ fun rememberPicturePicker(type: String, onError: (String?) -> Unit, onPicked: (S
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val uri = cameraUri?.let(Uri::parse)
         cameraUri = null
-        if (ok && uri != null) import(uri, fromCamera = true)
+        if (ok && uri != null) bringIn(uri, fromCamera = true)
     }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) import(uri, fromCamera = false)
+        if (uri != null) bringIn(uri, fromCamera = false)
     }
 
     if (choosing) {
@@ -152,6 +153,9 @@ fun rememberPicturePicker(type: String, onError: (String?) -> Unit, onPicked: (S
     }
 }
 
+/** So turning the phone does not undo the adjusting. */
+private val frameSaver = listSaver<PhotoFrame, Float>({ listOf(it.cx, it.cy, it.zoom) }, { PhotoFrame(it[0], it[1], it[2]) })
+
 /** Full screen: drag and zoom the picture, and see how it comes out large and small. */
 @Composable
 private fun AdjustPicture(path: String, type: String, onCancel: () -> Unit, onDone: (PhotoFrame) -> Unit) {
@@ -163,7 +167,7 @@ private fun AdjustPicture(path: String, type: String, onCancel: () -> Unit, onDo
 @Composable
 fun AdjustPictureContent(path: String, type: String, onCancel: () -> Unit, onDone: (PhotoFrame) -> Unit) {
     val (bitmap, loading) = rememberPicture(path, 1400)
-    var frame by remember(path) { mutableStateOf(PhotoFrame.fromPath(path)) }
+    var frame by rememberSaveable(path, stateSaver = frameSaver) { mutableStateOf(PhotoFrame.fromPath(path)) }
     val w = bitmap?.width ?: 1
     val h = bitmap?.height ?: 1
     val live by rememberUpdatedState(Triple(frame, w, h))

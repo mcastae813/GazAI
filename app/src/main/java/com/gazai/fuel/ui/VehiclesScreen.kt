@@ -228,31 +228,34 @@ private fun Hero(v: Vehicle, line: String, modifier: Modifier, onPicture: () -> 
                         Brush.verticalGradient(0f to Color(0x000A1A14), 0.45f to Color(0x990A1A14), 1f to Color(0xD90A1A14)),
                     ),
                 )
-                .padding(start = EDGE, end = EDGE, top = 64.dp, bottom = 18.dp),
+                .statusBarsPadding().padding(start = EDGE, end = EDGE, top = 64.dp, bottom = 18.dp),
         ) {
             Text(
                 vehicleTitle(v), Modifier.semantics { heading() }, color = onColor, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.headlineLarge,
             )
-            if (line.isNotEmpty()) Text(line, Modifier.padding(top = 4.dp), color = onColor)
+            if (line.isNotEmpty()) Text(line, Modifier.padding(top = 4.dp), color = onColor, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
         Row(
             Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             // Says it in words while there is no picture; a round button is enough after that.
-            if (hasPicture) PictureIcon(GazIcons.Picture, "Change picture", onPicture)
+            if (hasPicture) PictureIcon(GazIcons.Picture, "Change picture", true, onPicture)
             else MainButton("Add a picture", onPicture, icon = GazIcons.Camera)
-            PictureIcon(GazIcons.More, "More for ${v.name}", onMore)
+            PictureIcon(GazIcons.More, "More for ${v.name}", hasPicture, onMore)
         }
     }
 }
 
 @Composable
-private fun PictureIcon(icon: ImageVector, description: String, onClick: () -> Unit) {
+private fun PictureIcon(icon: ImageVector, description: String, onPicture: Boolean, onClick: () -> Unit) {
     IconButton(
         onClick, Modifier.size(48.dp),
-        colors = IconButtonDefaults.iconButtonColors(containerColor = OnPicture, contentColor = Color.White),
+        colors = IconButtonDefaults.iconButtonColors(
+            containerColor = if (onPicture) OnPicture else MaterialTheme.colorScheme.surface,
+            contentColor = if (onPicture) Color.White else MaterialTheme.colorScheme.onSurface,
+        ),
     ) { Icon(icon, contentDescription = description) }
 }
 
@@ -265,14 +268,14 @@ private fun SmallCard(v: Vehicle, facts: VehicleFacts, onClick: () -> Unit) {
         shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface,
     ) {
         Row(Modifier.height(IntrinsicSize.Min).heightIn(min = 114.dp)) {
-            VehiclePicture(v.photoPath, v.type, null, Modifier.width(152.dp).fillMaxHeight())
+            VehiclePicture(v.photoPath, v.type, null, Modifier.width(if (largeText()) 104.dp else 152.dp).fillMaxHeight())
             Column(
                 Modifier.weight(1f).fillMaxHeight().padding(start = 14.dp, end = 10.dp, top = 12.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column {
                     Text(
-                        vehicleTitle(v), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        vehicleTitle(v), style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis,
                     )
                     MutedText(vehicleLine(v, facts.odometer, withFuel = false))
                 }

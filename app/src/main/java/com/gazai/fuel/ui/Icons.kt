@@ -33,7 +33,7 @@ object GazIcons {
     val Plus = icon("Plus", "M12 5v14M5 12h14")
     val Check = icon("Check", "M5 12.5l4.5 4.5l9.5 -10")
     val Wrench = icon("Wrench", "M14.5 6.5a4 4 0 0 1 5 -1.5l-2.5 2.5l1.5 2l2.5 -2a4 4 0 0 1 -5.5 5L8 20a2 2 0 0 1 -3 -3l7.5 -7.5a4 4 0 0 1 2 -3z")
-    val More = icon("More", circle(12f, 5.5f, 0.6f), circle(12f, 12f, 0.6f), circle(12f, 18.5f, 0.6f), stroke = 2.2f)
+    val More = icon("More", "M12 5.5v0.01M12 12v0.01M12 18.5v0.01", stroke = 3.2f)
     val Edit = icon("Edit", "M4 20l1 -4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5")
     val Delete = icon("Delete", "M4 7h16M9.5 7V4h5v3M6 7l1 13h10l1 -13M10 11v5.5M14 11v5.5")
     val Picture = icon("Picture", "M4 5h16v14H4zM4 16l4.5 -4.5l4 4l2.5 -2.5l5 4.5", circle(15.5f, 9f, 1.3f))

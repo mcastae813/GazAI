@@ -159,14 +159,15 @@ private fun VehicleTitle(v: Vehicle, onChoose: (() -> Unit)?) {
         ),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            vehicleTitle(v), Modifier.weight(1f, fill = false).semantics { heading() },
-            maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.headlineMedium,
-        )
-        if (onChoose != null) Icon(GazIcons.Down, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        // Pushes the picture to the edge while the arrow stays next to the name.
-        Box(Modifier.weight(0.01f))
-        Thumbnail(v)
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                vehicleTitle(v), Modifier.weight(1f, fill = false).semantics { heading() },
+                maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.headlineMedium,
+            )
+            if (onChoose != null) Icon(GazIcons.Down, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        // Large letters need the room more.
+        if (!largeText()) Thumbnail(v)
     }
 }
 
