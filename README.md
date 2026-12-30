@@ -28,7 +28,7 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 3. If photos never get read, use **Settings > Test AI connection**. If it says free models are blocked, allow free model endpoints at https://openrouter.ai/settings/privacy
    (see Privacy below for what that means).
 
-Leave the model fields blank: GazAI lists OpenRouter models priced at 0 and falls back through them if one is busy. You can pin a model id (e.g. one ending in `:free`).
+Leave the model fields blank: GazAI lists the OpenRouter models that are free and can read text or photos, and goes on to the next one if one is busy, silent or withdrawn. You can pin a model id (e.g. one ending in `:free`).
 
 ## Privacy
 - Your fill-ups, vehicles, photos and settings are stored only on the phone (and in your Android backup, if it's on).
