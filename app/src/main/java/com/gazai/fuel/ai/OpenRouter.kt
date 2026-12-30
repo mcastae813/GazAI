@@ -4,6 +4,7 @@ import com.gazai.fuel.data.Vehicle
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -24,7 +25,15 @@ class ApiException(val code: Int, message: String) : Exception(message)
 /** Shown to the user as-is: says why reading failed and what each model answered. */
 class ReadFailure(message: String) : Exception(message)
 
-data class ModelInfo(val id: String, val acceptsImages: Boolean)
+/** What a model does before it answers. Thinking takes time and counts against the answer's token limit. */
+enum class Thinking { Never, Optional, Always }
+
+data class ModelInfo(
+    val id: String,
+    val acceptsImages: Boolean,
+    val thinking: Thinking = Thinking.Never,
+    val created: Long = 0,
+)
 
 /** Structured result of reading a fill-up from text and/or a photo. Units are as the model saw them. */
 data class ParsedFill(
@@ -54,6 +63,24 @@ object OpenRouter {
 
     /** Upper bound for reading one fill-up across all the models tried. */
     private const val TIME_LIMIT_MS = 120_000L
+
+    /** Longest wait for one model, so that one that never answers leaves time for the others. */
+    private const val MODEL_LIMIT_MS = 25_000L
+
+    /** The same for the model typed in Settings: the user chose it, so it may be slow. */
+    private const val CHOSEN_MODEL_LIMIT_MS = 60_000L
+
+    /** "Busy" often lasts only a moment, so a busy model is asked again once, at least this much later. */
+    private const val RETRY_AFTER_MS = 3_000L
+
+    /** How many models are asked again. Every request counts against the user's daily free limit. */
+    private const val MAX_RETRIES = 2
+
+    /** Room for the answer (about 100 tokens) plus the thinking of models that can't skip it. */
+    private const val MAX_TOKENS = 4000
+
+    /** OpenRouter's own router: it passes the request to some free model that is up. */
+    internal const val FREE_ROUTER = "openrouter/free"
 
     /**
      * How long the list of free models is reused. Free models come and go, and one listed at price 0 can
@@ -134,60 +161,103 @@ object OpenRouter {
         }
     }
 
-    /** Downloads the list of models whose prompt and completion price are both 0. */
-    private suspend fun downloadFreeModels(): List<ModelInfo> = withContext(Dispatchers.IO) {
-        val data = JSONObject(call("/models", null, null)).getJSONArray("data")
+    private suspend fun downloadFreeModels(): List<ModelInfo> =
+        withContext(Dispatchers.IO) { parseModels(call("/models", null, null)) }
+
+    /**
+     * The models in OpenRouter's list that are really free and can answer a question in text. This goes only by
+     * what the list says about each model, never by its name: names change every few months.
+     */
+    internal fun parseModels(json: String): List<ModelInfo> {
+        val data = JSONObject(json).getJSONArray("data")
         val out = ArrayList<ModelInfo>()
         for (i in 0 until data.length()) {
             val m = data.getJSONObject(i)
-            val p = m.optJSONObject("pricing") ?: continue
-            if (!isZero(p.optString("prompt")) || !isZero(p.optString("completion"))) continue
+            if (!isFree(m.optJSONObject("pricing") ?: continue)) continue
             val id = m.getString("id")
             if (id.contains("guard") || id.contains("embed")) continue
+            if (id.startsWith("~")) continue // a second name for a model that is also listed under its own
             val arch = m.optJSONObject("architecture")
             val inputs = arch?.optJSONArray("input_modalities")
             val outputs = arch?.optJSONArray("output_modalities")
-            if (outputs != null && !outputs.has("text")) continue
+            // Models that also output audio or images make music or pictures, even if they list text too.
+            if (outputs != null && (outputs.length() != 1 || !outputs.has("text"))) continue
+            // Every text model takes a token limit. One that doesn't only picks tools and can't write an answer.
+            val params = m.optJSONArray("supported_parameters")
+            if (params != null && !params.has("max_tokens")) continue
             val image = inputs?.has("image")
                 ?: arch?.optString("modality").orEmpty().substringBefore("->").contains("image")
-            out += ModelInfo(id, image)
+            val thinking = when {
+                m.optJSONObject("reasoning")?.optBoolean("mandatory") == true -> Thinking.Always
+                params != null && params.has("reasoning") -> Thinking.Optional
+                else -> Thinking.Never
+            }
+            out += ModelInfo(id, image, thinking, m.optLong("created"))
         }
-        out
+        return out
     }
+
+    /**
+     * Every price must be 0, not only the ones per token: music models cost 0 per token but have a price per
+     * request. Web search is left out because GazAI never asks for it.
+     */
+    private fun isFree(pricing: JSONObject): Boolean =
+        pricing.has("prompt") && pricing.has("completion") &&
+            pricing.keys().asSequence().filter { it != "web_search" }.all { isZero(pricing.optString(it)) }
 
     private fun JSONArray.has(s: String): Boolean = (0 until length()).any { optString(it) == s }
 
-    private val visionPreference = listOf("qwen3-vl", "qwen2.5-vl", "-vl", "gemma-3", "llama-4", "mistral-small", "gemini", "pixtral")
-    private val textPreference = listOf("llama-3.3", "gemma-3", "qwen3", "mistral", "deepseek-chat", "gpt-oss", "llama")
-
-    private fun rank(id: String, preference: List<String>): Int {
-        val p = preference.indexOfFirst { id.contains(it) }.let { if (it < 0) 50 else it }
-        // Reasoning-only models are slow and often run out of tokens before answering.
-        return p + if (id.contains("thinking") || id.contains("r1")) 100 else 0
+    /**
+     * The models to try, in order: the one typed in Settings, then the free ones that can answer without thinking
+     * first, then those that always think (slow), the newest first in each group. OpenRouter's router goes last.
+     * At most [limit] models, always keeping the router. [skip] are models that already failed for this fill-up; the
+     * router is asked again anyway, because it can pick another model.
+     */
+    internal fun pickModels(
+        free: List<ModelInfo>, explicit: String, needImage: Boolean, limit: Int, skip: Set<String> = emptySet(),
+    ): List<ModelInfo> {
+        val usable = free.filter { (!needImage || it.acceptsImages) && (it.id !in skip || it.id == FREE_ROUTER) }
+        val typed = explicit.trim().takeIf { it.isNotEmpty() }
+            ?.let { id -> free.find { it.id == id } ?: ModelInfo(id, needImage) }
+        val (router, models) = usable.filter { it.id != typed?.id }.partition { it.id == FREE_ROUTER }
+        val ordered = models.sortedWith(compareBy<ModelInfo> { it.thinking == Thinking.Always }.thenByDescending { it.created })
+        return (listOfNotNull(typed) + ordered).take(limit - router.size) + router
     }
 
-    private suspend fun candidates(explicit: String, needImage: Boolean, limit: Int): List<String> {
-        val auto = try {
-            val pref = if (needImage) visionPreference else textPreference
-            freeModels().filter { !needImage || it.acceptsImages }.map { it.id }.sortedBy { rank(it, pref) }
+    private suspend fun candidates(
+        load: suspend () -> List<ModelInfo>, explicit: String, needImage: Boolean, limit: Int,
+        skip: Set<String> = emptySet(),
+    ): List<ModelInfo> {
+        val free = try {
+            load()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             if (explicit.isBlank()) throw ReadFailure("Can't reach OpenRouter (${explain(e)}). Check your internet connection.")
             emptyList()
         }
-        return (listOfNotNull(explicit.trim().takeIf { it.isNotBlank() }) + auto).distinct().take(limit)
+        return pickModels(free, explicit, needImage, limit, skip)
+    }
+
+    internal fun requestBody(model: ModelInfo, content: Any): JSONObject {
+        val body = JSONObject()
+            .put("model", model.id)
+            .put("temperature", 0)
+            .put("max_tokens", MAX_TOKENS)
+            .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", content)))
+        // Copying a few numbers needs no thinking. Models that always think refuse to have it turned off, and the
+        // router may pick one of those, so they are only asked to keep it short.
+        when {
+            model.thinking == Thinking.Always || model.id == FREE_ROUTER ->
+                body.put("reasoning", JSONObject().put("effort", "low"))
+            model.thinking == Thinking.Optional -> body.put("reasoning", JSONObject().put("enabled", false))
+        }
+        return body
     }
 
     /** One chat completion; returns the text that should contain the JSON. */
-    private suspend fun complete(apiKey: String, model: String, content: Any): String {
-        val body = JSONObject()
-            .put("model", model)
-            .put("temperature", 0)
-            .put("max_tokens", 1500)
-            .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", content)))
-            .toString()
-        val root = JSONObject(call("/chat/completions", apiKey, body))
+    private suspend fun complete(apiKey: String, model: ModelInfo, content: Any): String {
+        val root = JSONObject(call("/chat/completions", apiKey, requestBody(model, content).toString()))
         root.optJSONObject("error")?.let { throw ApiException(it.optInt("code", 502), it.optString("message")) }
         val msg = root.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")
             ?: throw IllegalStateException("no answer")
@@ -208,7 +278,7 @@ object OpenRouter {
             e.code == 429 -> "busy / rate limited (free models allow about 50 requests a day without credits)"
             e.code == 404 && (e.message.orEmpty().contains("data policy", true) || e.message.orEmpty().contains("privacy", true)) ->
                 "blocked by your OpenRouter privacy settings"
-            e.code == 404 -> "not available right now"
+            e.code == 404 || e.message.orEmpty().contains("not a valid model", true) -> "no longer offered on OpenRouter"
             e.code == 402 -> "needs credits"
             e.code == 408 || e.code >= 500 -> "provider error, try again"
             else -> "error ${e.code}: ${e.message.orEmpty().take(80)}"
@@ -218,10 +288,17 @@ object OpenRouter {
         else -> e.message?.take(80) ?: e.javaClass.simpleName
     }
 
+    /** The model is busy or its provider has a problem: another try a moment later may work. */
+    private fun isPassing(e: ApiException) = e.code == 429 || e.code == 408 || e.code >= 500
+
+    /** The account's own limit for free models ("free-models-per-day" or "-per-min"): no free model will answer. */
+    private fun isAccountLimit(e: ApiException) = e.code == 429 && e.message.orEmpty().contains("free-models-per-", true)
+
     /**
      * Reads a fill-up from a note and/or a photo. Photo: tries free vision models (with the on-device OCR
      * text as a hint), then, if [ocrFallback], text models fed only the OCR text. Keeps trying while models
      * answer without the numbers, for at most [timeLimitMs]; throws [ReadFailure] listing what each model did.
+     * [loadModels] and [ask] are parameters so this can be tested without a network.
      */
     suspend fun parseFillUp(
         apiKey: String,
@@ -234,28 +311,45 @@ object OpenRouter {
         today: LocalDate,
         ocrFallback: Boolean = true,
         timeLimitMs: Long = TIME_LIMIT_MS,
+        modelLimitMs: Long = MODEL_LIMIT_MS,
+        retryAfterMs: Long = RETRY_AFTER_MS,
+        loadModels: suspend () -> List<ModelInfo> = { freeModels() },
+        ask: suspend (ModelInfo, Any) -> String = { model, content -> complete(apiKey, model, content) },
     ): ReadResult {
         if (apiKey.isBlank()) throw ReadFailure("Add your free OpenRouter API key in Settings first.")
         val attempts = mutableListOf<String>()
         var best: ReadResult? = null
         var outOfTime = false
+        var answered = false
         val deadline = System.currentTimeMillis() + timeLimitMs
         val ocr = ocrText?.trim()?.take(1500)?.takeIf { it.isNotEmpty() }
 
-        suspend fun tryModels(models: List<String>, content: Any): ReadResult? {
-            for (m in models) {
+        suspend fun tryModels(models: List<ModelInfo>, chosen: String, content: Any): ReadResult? {
+            val queue = ArrayDeque(models)
+            val busySince = HashMap<String, Long>()
+            while (queue.isNotEmpty()) {
+                val model = queue.removeFirst()
+                val m = model.id
+                // Asked again: wait until it has had a moment, unless the models in between already took that long.
+                busySince[m]?.let { delay(it + retryAfterMs - System.currentTimeMillis()) }
                 val left = deadline - System.currentTimeMillis()
                 if (left <= 0) {
                     outOfTime = true
                     return null
                 }
                 try {
-                    val reply = withTimeoutOrNull(left) { complete(apiKey, m, content) }
+                    val limit = if (m == chosen.trim()) maxOf(modelLimitMs, CHOSEN_MODEL_LIMIT_MS) else modelLimitMs
+                    val reply = withTimeoutOrNull(minOf(left, limit)) { ask(model, content) }
                     if (reply == null) {
-                        attempts += "$m: no answer before the time limit"
-                        outOfTime = true
-                        return null
+                        if (left <= limit) {
+                            attempts += "$m: no answer before the time limit"
+                            outOfTime = true
+                            return null
+                        }
+                        attempts += "$m: no answer in ${limit / 1000} seconds"
+                        continue
                     }
+                    answered = true
                     val fill = parseReply(reply)
                     val r = ReadResult(fill, m)
                     if (fill.isComplete) return r
@@ -265,7 +359,24 @@ object OpenRouter {
                     throw e
                 } catch (e: ApiException) {
                     if (e.code == 401) throw ReadFailure("OpenRouter rejected the API key. Check it in Settings.")
-                    attempts += "$m: ${explain(e)}"
+                    if (isAccountLimit(e)) {
+                        best?.let { return it }
+                        throw ReadFailure(
+                            if (e.message.orEmpty().contains("per-min", true)) {
+                                "Too many free requests in the last minute. Wait a minute and try again."
+                            } else {
+                                "Your OpenRouter account has used up its free requests for today. Try again tomorrow, " +
+                                    "or type the numbers in."
+                            },
+                        )
+                    }
+                    if (isPassing(e) && m !in busySince && busySince.size < MAX_RETRIES) {
+                        // Ask the next model first, then this one again.
+                        busySince[m] = System.currentTimeMillis()
+                        queue.add(minOf(1, queue.size), model)
+                    } else {
+                        attempts += "$m: ${explain(e)}"
+                    }
                 } catch (e: Exception) {
                     attempts += "$m: ${explain(e)}"
                 }
@@ -278,20 +389,21 @@ object OpenRouter {
             val content = JSONArray()
                 .put(JSONObject().put("type", "text").put("text", prompt))
                 .put(JSONObject().put("type", "image_url").put("image_url", JSONObject().put("url", imageDataUri)))
-            val vision = candidates(visionModel, needImage = true, limit = 4)
+            val vision = candidates(loadModels, visionModel, needImage = true, limit = 6)
             if (vision.isEmpty()) attempts += "No free photo model is available on OpenRouter right now."
-            tryModels(vision, content)?.let { return it }
+            tryModels(vision, visionModel, content)?.let { return it }
             if (ocrFallback) {
                 if (ocr != null) {
-                    tryModels(candidates(textModel, needImage = false, limit = 3), buildPrompt(text, vehicles, today, Mode.OcrOnly(ocr)))
-                        ?.let { return it }
+                    val models = candidates(loadModels, textModel, needImage = false, limit = 4, skip = vision.map { it.id }.toSet())
+                    tryModels(models, textModel, buildPrompt(text, vehicles, today, Mode.OcrOnly(ocr)))?.let { return it }
                 } else {
                     attempts += "On-device text recognition found no text in the photo."
                 }
             }
         } else {
-            tryModels(candidates(textModel, needImage = false, limit = 4), buildPrompt(text, vehicles, today, Mode.Text))
-                ?.let { return it }
+            val models = candidates(loadModels, textModel, needImage = false, limit = 6)
+            if (models.isEmpty()) attempts += "No free text model is available on OpenRouter right now."
+            tryModels(models, textModel, buildPrompt(text, vehicles, today, Mode.Text))?.let { return it }
         }
         best?.let { return it }
 
@@ -304,6 +416,7 @@ object OpenRouter {
             outOfTime ->
                 "Stopped after ${timeLimitMs / 1000} seconds without a clear reading. Free models may be busy: " +
                     "try again, or type the numbers in."
+            !answered -> "No free AI model answered. Try again in a few minutes, or type the numbers in."
             imageDataUri != null ->
                 "Couldn't read the pump. Make sure the total and liters are sharp and fill the photo, or type them in."
             else -> "Couldn't read the fill-up."

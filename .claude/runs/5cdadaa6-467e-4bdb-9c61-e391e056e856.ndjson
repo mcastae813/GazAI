@@ -1,0 +1,38 @@
+{"ts":"2026-12-30T17:13:58.871Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cat","cmd":["cat","git ls-files","head"]}
+{"ts":"2026-12-30T17:13:59.028Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cat","cmd":["cat","git ls-files","head"]}
+{"ts":"2026-12-30T17:13:59.258Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cd","cmd":["cat"]}
+{"ts":"2026-12-30T17:13:59.358Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cd","cmd":["cat"]}
+{"ts":"2026-12-30T17:13:59.513Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"grep","cmd":["grep","wc"]}
+{"ts":"2026-12-30T17:13:59.751Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"grep","cmd":["grep","wc"]}
+{"ts":"2026-12-30T17:14:02.067Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cd","cmd":["sed -n"]}
+{"ts":"2026-12-30T17:14:02.206Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cd","cmd":["sed -n"]}
+{"ts":"2026-12-30T17:14:03.213Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cd","cmd":["sed -n","cat"]}
+{"ts":"2026-12-30T17:14:03.333Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cd","cmd":["sed -n","cat"]}
+{"ts":"2026-12-30T17:14:04.269Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cd","cmd":["cat","grep","ls","git log","git show"]}
+{"ts":"2026-12-30T17:14:04.481Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cd","cmd":["cat","grep","ls","git log","git show"]}
+{"ts":"2026-12-30T17:14:06.305Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"mkdir","cmd":["redirect","mkdir","curl","python3"]}
+{"ts":"2026-12-30T17:14:06.656Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"mkdir","cmd":["redirect","mkdir","curl","python3"]}
+{"ts":"2026-12-30T17:14:17.126Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cd","cmd":["python3","which","fc-list","grep","head"]}
+{"ts":"2026-12-30T17:14:17.730Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cd","cmd":["python3","which","fc-list","grep","head"]}
+{"ts":"2026-12-30T17:14:40.068Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"mkdir","cmd":["redirect","mkdir","magick","ls","cat"]}
+{"ts":"2026-12-30T17:20:59.019Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"mkdir","cmd":["redirect","mkdir","magick","ls","cat"]}
+{"ts":"2026-12-30T17:20:59.183Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Read","target":"hard.jpg","outside":true,"outsideKind":"temp"}
+{"ts":"2026-12-30T17:21:10.343Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cd","cmd":["redirect","cat"]}
+{"ts":"2026-12-30T17:24:00.573Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cd","cmd":["redirect","cat"]}
+{"ts":"2026-12-30T17:24:11.900Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cd","cmd":["redirect","cat"]}
+{"ts":"2026-12-30T17:24:57.888Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cd","cmd":["redirect","cat"]}
+{"ts":"2026-12-30T17:24:58.264Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cd","cmd":["python3"]}
+{"ts":"2026-12-30T17:24:58.503Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cd","cmd":["python3"]}
+{"ts":"2026-12-30T17:25:16.204Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cd","cmd":["python3","echo","import","wait"]}
+{"ts":"2026-12-30T17:26:02.223Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cd","cmd":["python3","echo","import","wait"]}
+{"ts":"2026-12-30T17:26:15.072Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"sleep","cmd":["redirect","sleep","cat"]}
+{"ts":"2026-12-30T17:26:58.726Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"sleep","cmd":["redirect","sleep","cat"]}
+{"ts":"2026-12-30T17:27:36.713Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cd","cmd":["redirect","cat"]}
+{"ts":"2026-12-30T17:27:37.417Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cd","cmd":["redirect","cat"]}
+{"ts":"2026-12-30T17:28:14.855Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cat","cmd":["redirect","cat"]}
+{"ts":"2026-12-30T17:29:01.221Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cat","cmd":["redirect","cat"]}
+{"ts":"2026-12-30T17:29:45.251Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cat","cmd":["redirect","cat"]}
+{"ts":"2026-12-30T17:29:45.665Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cat","cmd":["redirect","cat"]}
+{"ts":"2026-12-30T17:29:45.982Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"cd","cmd":["python3"]}
+{"ts":"2026-12-30T17:30:32.089Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool","tool":"Bash","target":"cd","cmd":["python3"]}
+{"ts":"2026-12-30T17:30:55.494Z","session":"5cdadaa6-467e-4bdb-9c61-e391e056e856","event":"tool-start","tool":"Bash","target":"sed","cmd":["sed","python3"]}

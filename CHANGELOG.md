@@ -2,6 +2,26 @@
 
 All notable changes to GazAI. Versions follow the GitHub release tags.
 
+## 0.4.2 - 2026-12-30
+
+### Fixed
+- Notes and pump photos are read again with today's free AI models. GazAI looked for models by names that are no longer
+  free, so it ended up asking models that were busy, never answered, or used up their answer limit thinking. It now goes
+  by what OpenRouter's list says each model can do, so it doesn't depend on names that go out of date
+- Music models are never asked any more. They looked free (no price per word) but have a price per request, so a typed
+  note could have cost a few cents if your OpenRouter account has credits
+- Models are asked to answer without thinking first, or to think only briefly if they can't skip it
+- A model that doesn't answer within 25 seconds (60 for one you typed in Settings) is skipped, so it no longer uses up
+  the whole 2 minutes
+- A busy model is asked once more a few seconds later, for at most two models per attempt
+
+### Changed
+- If every photo model fails, the text found on the photo goes to models that weren't asked yet
+- When reading fails, the message says whether no model answered, your free requests for today are used up, or a model
+  typed in Settings is no longer offered
+- The Android build tools and all the libraries GazAI uses are updated to their current versions. Nothing should look or
+  work differently
+
 ## 0.4.1
 
 ### Security
