@@ -54,19 +54,11 @@ object Images {
         return toDataUri(bmp)
     }
 
-    /** Copy a picked photo into app storage (downscaled) so it survives the picker URI expiring. */
-    fun saveVehiclePhoto(ctx: Context, uri: Uri): String {
-        val dir = File(ctx.filesDir, "vehicles").apply { mkdirs() }
-        val file = File(dir, "vehicle_${System.currentTimeMillis()}.jpg")
-        file.outputStream().use { decode(ctx, uri, 900).compress(Bitmap.CompressFormat.JPEG, 85, it) }
-        return file.absolutePath
-    }
-
     /** A fresh cache file plus a content URI for the camera app to write into. */
-    fun newCameraUri(ctx: Context): Uri {
+    fun newCameraUri(ctx: Context, name: String = "pump"): Uri {
         val dir = File(ctx.cacheDir, "camera").apply { mkdirs() }
         dir.listFiles()?.forEach { if (it.lastModified() < System.currentTimeMillis() - 24 * 3600_000L) it.delete() }
-        val file = File(dir, "pump_${System.currentTimeMillis()}.jpg")
+        val file = File(dir, "${name}_${System.currentTimeMillis()}.jpg")
         return FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", file)
     }
 }

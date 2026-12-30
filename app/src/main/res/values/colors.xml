@@ -1,0 +1,4 @@
+<resources>
+    <!-- The theme's background (ui/theme/Theme.kt), for the window before Compose draws -->
+    <color name="background">#F2F5F4</color>
+</resources>

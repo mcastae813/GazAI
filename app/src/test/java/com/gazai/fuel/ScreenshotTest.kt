@@ -1,0 +1,225 @@
+package com.gazai.fuel
+
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.gazai.fuel.data.Settings
+import com.gazai.fuel.data.Vehicle
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/**
+ * Pictures of every screen, for people to look at: build/outputs/screenshots, and "screenshots" on the CI run.
+ * They are not compared with anything; the tests only fail when a screen can't be opened.
+ */
+@RunWith(RobolectricTestRunner::class)
+class ScreenshotTest : AppTestBase() {
+    @OptIn(ExperimentalRoborazziApi::class)
+    private fun shot(name: String) {
+        settle()
+        captureScreenRoboImage("build/outputs/screenshots/$name.png")
+    }
+
+    private fun phone(qualifiers: String) = RuntimeEnvironment.setQualifiers("+$qualifiers")
+
+    /** Tall enough to show a whole scrolling page in one picture. */
+    private fun tall() = phone("h1500dp")
+
+    private fun garage(pictures: Boolean = true) {
+        val (car, bike) = insert(
+            Vehicle(
+                name = "2019 Mazda CX-5", type = "car", make = "Mazda", model = "CX-5", year = 2019, fuelType = "Regular",
+                tankLiters = 56.0, plate = "TEST 123",
+                photoPath = if (pictures) samplePicture("car", 1200, 1230).path else null,
+            ),
+            Vehicle(
+                name = "2022 Yamaha MT-07", type = "motorcycle", make = "Yamaha", model = "MT-07", year = 2022,
+                fuelType = "Premium", photoPath = if (pictures) samplePicture("bike", 1200, 900, bike = true).path else null,
+            ),
+        )
+        addFillUps(car, 41250.0, 512.0, listOf(42.0, 40.6, 39.7, 41.3, 38.5, 39.4, 37.7, 40.0, 38.8, 37.1), 0.94)
+        addService(car, "Oil change", 37800.0, 42800.0)
+        addFillUps(bike, 8420.0, 240.0, listOf(9.1, 9.4, 8.8, 9.0), 1.02, every = 24)
+    }
+
+    @Test fun garageLight() { garage(); open(3); shot("01-garage-light") }
+
+    @Test fun garageDark() { garage(); phone("night"); open(3); shot("01-garage-dark") }
+
+    @Test
+    fun garageSheets() {
+        garage()
+        open(3)
+        compose.onNodeWithText("Yamaha MT-07").performClick()
+        shot("02-garage-vehicle-actions-light")
+        compose.onNodeWithText("Change picture").performClick()
+        shot("02-garage-picture-choices-light")
+        compose.onNodeWithText("Adjust what shows").performClick()
+        shot("02-adjust-picture-light")
+    }
+
+    @Test
+    fun garageDialogsDark() {
+        garage()
+        phone("night")
+        open(3)
+        compose.onNodeWithContentDescription("More for 2019 Mazda CX-5").performClick()
+        shot("02-garage-vehicle-actions-dark")
+        compose.onNodeWithText("Delete").performClick()
+        shot("02-garage-delete-dark")
+        compose.onNodeWithText("Cancel").performClick()
+        settle()
+        compose.onNodeWithContentDescription("Change picture").performClick()
+        settle()
+        compose.onNodeWithText("Adjust what shows").performClick()
+        shot("02-adjust-picture-dark")
+    }
+
+    @Test fun garageWithoutPicturesLight() { garage(pictures = false); open(3); shot("03-garage-no-pictures-light") }
+
+    @Test fun garageWithoutPicturesDark() { garage(pictures = false); phone("night"); open(3); shot("03-garage-no-pictures-dark") }
+
+    @Test
+    fun oneNewVehicleLight() {
+        insert(Vehicle(name = "2019 Mazda CX-5", type = "car", make = "Mazda", model = "CX-5", year = 2019))
+        val app = open(3)
+        shot("03-garage-too-little-data-light")
+        for ((tab, name) in listOf(1 to "stats", 2 to "log")) {
+            app.onActivity { vm(it).tab = tab }
+            shot("03-$name-too-little-data-light")
+        }
+    }
+
+    @Test
+    fun nothingYetLight() {
+        val app = open(3)
+        shot("04-garage-empty-light")
+        for ((tab, name) in listOf(1 to "stats", 2 to "log")) {
+            app.onActivity { vm(it).tab = tab }
+            shot("04-$name-empty-light")
+        }
+    }
+
+    @Test fun statsLight() { garage(); open(1); shot("05-stats-light") }
+
+    @Test fun statsDark() { garage(); phone("night"); open(1); shot("05-stats-dark") }
+
+    @Test
+    fun statsWholePageLight() {
+        garage()
+        tall()
+        open(1)
+        shot("05-stats-whole-page-light")
+        compose.onAllNodesWithText("Mazda CX-5").onFirst().performClick()
+        shot("05-stats-choose-vehicle-light")
+    }
+
+    @Test fun logLight() { garage(); open(2); shot("06-log-light") }
+
+    @Test
+    fun logDark() {
+        garage()
+        phone("night")
+        open(2)
+        shot("06-log-dark")
+        compose.onNodeWithText("Service").performClick()
+        shot("06-service-dark")
+    }
+
+    @Test
+    fun serviceLight() {
+        garage()
+        tall()
+        open(2)
+        compose.onNodeWithText("Service").performClick()
+        settle()
+        compose.onNodeWithText("Add a service").performClick()
+        shot("06-service-form-whole-page-light")
+    }
+
+    @Test fun fuelUpLight() { garage(); open(0); shot("07-fuel-up-light") }
+
+    @Test fun fuelUpDark() { garage(); phone("night"); open(0); shot("07-fuel-up-dark") }
+
+    @Test
+    fun fuelUpSavedLight() {
+        garage()
+        tall()
+        val app = open(0)
+        compose.onNodeWithText("Write note").performClick()
+        shot("07-fuel-up-note-whole-page-light")
+        app.onActivity { vm(it).apply { volume = "38.4"; cost = "36.10"; save() } }
+        shot("07-fuel-up-saved-light")
+    }
+
+    @Test fun settingsLight() { garage(); tall(); open(4); shot("08-settings-whole-page-light") }
+
+    @Test fun settingsDark() { garage(); tall(); phone("night"); open(4); shot("08-settings-whole-page-dark") }
+
+    @Test fun welcomeLight() { tall(); open(0); shot("09-welcome-whole-page-light") }
+
+    @Test fun welcomeDark() { phone("night"); open(0); shot("09-welcome-dark") }
+
+    @Test
+    fun vehicleFormLight() {
+        garage()
+        tall()
+        open(3)
+        compose.onNodeWithContentDescription("More for 2019 Mazda CX-5").performClick()
+        settle()
+        compose.onNodeWithText("Edit details").performClick()
+        shot("10-edit-vehicle-whole-page-light")
+        compose.onNodeWithContentDescription("Back").performClick()
+        settle()
+        compose.onNodeWithText("Add a vehicle").performScrollTo().performClick()
+        shot("10-add-vehicle-whole-page-light")
+    }
+
+    /** Miles, gallons and mpg, a four-letter currency, a long name, a small phone, and the system font at 1.8. */
+    @Test
+    fun everythingLong() {
+        val (car, bike) = insert(
+            Vehicle(
+                name = "Grandmother's Mercedes-Benz Sprinter camper van", type = "car", make = "Mercedes-Benz",
+                model = "Sprinter 319 CDI 4x4 Extra Long", year = 2021, fuelType = "Diesel",
+                photoPath = samplePicture("wide", 1600, 1200).path,
+            ),
+            Vehicle(
+                name = "2023 Harley-Davidson Road Glide Special", type = "motorcycle", make = "Harley-Davidson",
+                model = "Road Glide Special", year = 2023,
+            ),
+        )
+        addFillUps(car, 241250.0, 512.0, listOf(62.0, 60.6, 59.7, 61.3, 58.5), 612.0)
+        addFillUps(bike, 8420.0, 240.0, listOf(9.1, 9.4, 8.8, 9.0), 640.0)
+        addService(car, "Timing belt and water pump", 230000.0, 238000.0)
+        saveSettings(Settings(imperial = true, effUnit = "mpg", currency = "CRC "))
+        phone("h640dp")
+        for ((scale, name) in listOf(1f to "normal-font", 1.8f to "large-font")) {
+            RuntimeEnvironment.setFontScale(scale)
+            val app = open(3)
+            shot("11-long-garage-$name")
+            for ((tab, screen) in listOf(0 to "fuel-up", 1 to "stats", 2 to "log", 4 to "settings")) {
+                app.onActivity { vm(it).tab = tab }
+                shot("11-long-$screen-$name")
+            }
+            app.onActivity { vm(it).tab = 0 }
+            settle()
+            compose.onNode(hasSetTextAction() and hasText("Odometer (mi)")).performScrollTo()
+            shot("11-long-fuel-up-form-$name")
+            app.onActivity { vm(it).tab = 3 }
+            settle()
+            compose.onNodeWithText("Add a vehicle").performScrollTo()
+            shot("11-long-garage-lower-$name")
+            app.close()
+        }
+    }
+}

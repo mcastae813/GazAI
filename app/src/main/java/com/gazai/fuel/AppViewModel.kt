@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.gazai.fuel.ai.FillRules
 import com.gazai.fuel.ai.Images
@@ -20,9 +21,11 @@ import com.gazai.fuel.data.Settings
 import com.gazai.fuel.data.SettingsStore
 import com.gazai.fuel.data.Units
 import com.gazai.fuel.data.Vehicle
+import com.gazai.fuel.data.VehiclePhotos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,7 +44,7 @@ fun fmt(d: Double, digits: Int = 2): String = String.format(Locale.US, "%.${digi
 fun plain(d: Double, maxDigits: Int = 3): String =
     BigDecimal(d).setScale(maxDigits, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
-class AppViewModel(app: Application) : AndroidViewModel(app) {
+class AppViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
     private val dao = AppDb.get(app).dao()
     private val store = SettingsStore(app)
     /** Survives the app being killed while the camera app is open. */
@@ -49,12 +52,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     var settings by mutableStateOf(store.load()); private set
 
-    val vehicles = dao.vehicles().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    /** False for the moment it takes to read the vehicles, when an empty list doesn't mean there are none. */
+    var vehiclesLoaded by mutableStateOf(false); private set
+
+    val vehicles = dao.vehicles().onEach { vehiclesLoaded = true }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val entries = dao.entries().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val maintenance = dao.maintenance().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    /** 0 Add, 1 Stats, 2 Log, 3 Garage, 4 Settings. The app opens on Add. */
-    var tab by mutableIntStateOf(0)
+    private val tabState = mutableIntStateOf(saved["tab"] ?: 0)
+
+    /**
+     * 0 Add, 1 Stats, 2 Log, 3 Garage, 4 Settings. The app opens on Add. Saved, because Android may close GazAI
+     * while the camera takes a vehicle's picture, and the picture has to come back to the same screen.
+     */
+    var tab: Int
+        get() = tabState.intValue
+        set(value) { tabState.intValue = value; saved["tab"] = value }
 
     private var pendingAutoCamera = settings.openCameraOnStart
     var lastAdded by mutableStateOf<FuelEntry?>(null); private set
@@ -122,6 +135,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
 
+    /**
+     * The camera button in the bottom bar. Always goes to Fuel up; returns true when the camera should open right
+     * away as well. It doesn't when a photo couldn't be read (no key, no vehicle), or when the form already holds
+     * something a new photo would replace. Tapped on Fuel up itself, it is a plain "take a photo".
+     */
+    fun onCameraButton(): Boolean {
+        val here = tab == 0
+        tab = 0
+        if (busy || saving || editing != null || vehicles.value.isEmpty() || settings.apiKey.isBlank()) return false
+        if (here) return true
+        val started = vehiclePicked || fromAi || imageUri != null ||
+            listOf(note, odometer, volume, cost, station).any { it.isNotBlank() }
+        if (started) return false
+        selectedVehicleId = null // like the camera at app start: the default vehicle
+        return true
+    }
+
     /** The activity was recreated (e.g. Android killed it while the camera was open): don't pop the camera again. */
     fun onRestored() { pendingAutoCamera = false }
 
@@ -172,11 +202,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Adds ([existing] == null) or updates a vehicle from the form. Text inputs are as typed; tank is in
-     * display units. Returns an error message, or null on success.
+     * display units. [photo] is the picture the form shows: a draft (see [VehiclePhotos]), the vehicle's own, or
+     * null for none. Returns an error message, or null on success.
      */
     fun saveVehicle(
         existing: Vehicle?, type: String, make: String, model: String, year: String,
-        nickname: String, plate: String, fuelType: String, tank: String,
+        nickname: String, plate: String, fuelType: String, tank: String, photo: String?,
     ): String? {
         val y = year.trim().takeIf { it.isNotEmpty() }?.let { it.toIntOrNull() ?: return "Year must be a number like 2019." }
         if (y != null && (y < 1900 || y > LocalDate.now().year + 1)) return "Year looks wrong."
@@ -195,12 +226,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             if (existing == null) {
                 val first = vehicles.value.isEmpty()
-                val id = dao.insertVehicle(Vehicle(name = name, type = type).withForm())
+                val path = photo?.let { keepDraft(it) }
+                val id = dao.insertVehicle(Vehicle(name = name, type = type, photoPath = path).withForm())
                 if (first) updateSettings(settings.copy(defaultVehicleId = id))
             } else {
                 // Re-read so a photo saved meanwhile isn't overwritten with the old one.
                 val fresh = dao.vehicle(existing.id) ?: return@launch
                 dao.updateVehicle(fresh.withForm())
+                changePhoto(existing.id, photo)
             }
         }
         return null
@@ -209,30 +242,46 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun deleteVehicle(v: Vehicle) = viewModelScope.launch {
         if (editing?.vehicleId == v.id) cancelEdit()
         if (lastAdded?.vehicleId == v.id) lastAdded = null
+        val photo = dao.vehicle(v.id)?.photoPath
         dao.deleteVehicle(v)
-        v.photoPath?.let { File(it).delete() }
+        photo?.let { File(it).delete() }
         if (settings.defaultVehicleId == v.id) updateSettings(settings.copy(defaultVehicleId = -1))
         if (selectedVehicleId == v.id) selectedVehicleId = null
     }
 
     fun setDefault(v: Vehicle) = updateSettings(settings.copy(defaultVehicleId = v.id))
 
-    /** Takes the vehicle id, not a [Vehicle], so it still works if the screen was recreated during the picker. */
-    fun setVehiclePhoto(vehicleId: Long, uri: Uri) = viewModelScope.launch {
-        try {
-            val path = withContext(Dispatchers.IO) { Images.saveVehiclePhoto(getApplication(), uri) }
-            val old = dao.vehicle(vehicleId)
-            if (old == null) {
-                File(path).delete()
-                return@launch
-            }
-            dao.setVehiclePhoto(vehicleId, path)
-            old.photoPath?.let { File(it).delete() }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            error = "Could not save photo: ${e.message}"
+    /** Why the last picture could not be used, or null. */
+    var photoError by mutableStateOf<String?>(null)
+
+    /** Moves a draft picture into app storage. Null, with [photoError] set, when that fails. */
+    private suspend fun keepDraft(draft: String): String? = try {
+        withContext(Dispatchers.IO) { VehiclePhotos.keep(getApplication(), draft) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        photoError = "Could not save the picture: ${e.message}"
+        null
+    }
+
+    /** Gives a vehicle the draft picture [photo], or none (null), and deletes the file it had before. */
+    private suspend fun changePhoto(vehicleId: Long, photo: String?) {
+        // Not a draft: the picture was left as it was.
+        if (photo != null && !VehiclePhotos.isDraft(getApplication(), photo)) return
+        val vehicle = dao.vehicle(vehicleId)
+        if (vehicle == null) {
+            VehiclePhotos.discard(getApplication(), photo)
+            return
         }
+        val path = photo?.let { keepDraft(it) ?: return }
+        dao.setVehiclePhoto(vehicleId, path)
+        vehicle.photoPath?.let { File(it).delete() }
+    }
+
+    /** Takes the vehicle id, not a [Vehicle], so it still works if the screen was recreated during the picker. */
+    fun setVehiclePhoto(vehicleId: Long, photo: String?) {
+        photoError = null
+        viewModelScope.launch { changePhoto(vehicleId, photo) }
     }
 
     fun deleteEntry(e: FuelEntry) {
