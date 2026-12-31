@@ -1,6 +1,7 @@
 package com.gazai.fuel
 
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -39,8 +40,11 @@ class CatalogPickerTest : AppTestBase() {
         settle()
     }
 
+    /** Opens the form of a vehicle: by the button on the large picture, or by tapping its whole card. */
     private fun edit(name: String) {
-        compose.onNodeWithContentDescription("More for $name").performScrollTo().performClick()
+        val button = hasContentDescription("More for $name")
+        val large = compose.onAllNodes(button).fetchSemanticsNodes().isNotEmpty()
+        compose.onNode(if (large) button else hasText(name)).performScrollTo().performClick()
         settle()
         compose.onNodeWithText("Edit details").performClick()
         settle()
@@ -127,7 +131,7 @@ class CatalogPickerTest : AppTestBase() {
         save()
         assertEquals(listOf("car", "Zzyzx", "One Turbo", 1931, null), vehicles().last().chosen())
 
-        edit("1931 Zzyzx One Turbo")
+        edit("Zzyzx One Turbo")
         assertField("Brand, Zzyzx")
         assertField("Model, One Turbo")
         assertField("Year, 1931, Optional")
