@@ -208,7 +208,7 @@ private fun Hero(v: Vehicle, shown: ShownPicture, line: String, modifier: Modifi
     val window = LocalWindowInfo.current.containerSize
     val own = v.photoPath != null
     // Pictures of models are mostly wide; showing them wide keeps both ends of the car in sight.
-    val aspect = if (own) remember(v.photoPath) { v.photoPath?.let { pictureAspect(it) }?.let { PhotoFrame.heroAspect(it) } }
+    val aspect = if (own) remember(v.photoPath) { v.photoPath.let { pictureAspect(it) }?.let { PhotoFrame.heroAspect(it) } }
     else shown.model?.pictureAspect?.coerceIn(0.97f, 1.5f)
     // Never so tall that the figures below fall off a phone held sideways.
     val height = with(density) { min(window.width.toDp() / (aspect ?: 1.2f), window.height.toDp() * 0.6f) }
