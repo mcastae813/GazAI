@@ -225,3 +225,35 @@ def merge(models, report):
             report["unknown"].append((m["kind"], m["item"], m["label"], m["links"], None))
             del out[key]
     return out
+
+
+# Groups of models, and names that only make sense in an encyclopedia.
+NOT_A_MODEL = re.compile(r"^Category:|\bgeneration\b|\bmodels\b|\bvehicles$|minivans$|series vans$|^Benz | / | - |\(\w\)$|^AUTECH$", re.I)
+# "Jaguar XJ (X358)", "Opel Astra H": generations that came without the model itself, or under another name.
+WITH_CODE = re.compile(r"^(.+?) \([^)]*\)$")
+WITH_LETTER = re.compile(r"^(.+?) [A-K]( Sedan| Grand Sport)?$")
+
+
+def tidy(models, report, common):
+    """Cleans the names. [common] are the names in common.tsv, which are left as they are."""
+    out = {}
+    for m in sorted(models.values(), key=lambda m: -m["links"]):
+        name = m["name"]
+        if NOT_A_MODEL.search(name):
+            report["not a model"].append((m["kind"], m["item"], m["label"]))
+            continue
+        name = re.sub(rf"^{re.escape(m['brand']).replace('\\-', '[- ]')} ", "", name)
+        if name.isalpha() and name.isupper() and len(name) > 5:
+            name = name.capitalize()
+        code = WITH_CODE.match(name) or (WITH_LETTER.match(name) if m["brand"] in ("Opel", "Peugeot") else None)
+        if code:
+            name = code[1]
+            if (m["kind"], m["brand"], plain(name)) in models.keys() | common:
+                report["generation"].append((m["kind"], m["item"], m["label"], name, m["last"]))
+                continue
+        key = m["kind"], m["brand"], plain(name)
+        if key in out or key in common:
+            report["duplicate"].append((m["kind"], m["item"], m["label"], name, m["last"]))
+            continue
+        out[key] = {**m, "name": name}
+    return out

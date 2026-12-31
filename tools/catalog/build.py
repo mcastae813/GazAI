@@ -161,6 +161,7 @@ def main():
     raw = models.collect(rows, names, categories, report, keep={r[3] for r in by_hand})
     found = models.merge(raw, report)
     first = common(found, raw)
+    found = models.tidy(found, report, {(m["kind"], m["brand"], models.plain(m["name"])) for m, _ in first})
 
     chosen = {r[0]: r[1] for r in models.table("pictures.tsv")}  # item -> file, or "-" for none
     entries = [(m, other, True) for m, other in first] + [

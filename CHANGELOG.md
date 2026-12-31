@@ -5,7 +5,7 @@ All notable changes to GazAI. Versions follow the GitHub release tags.
 ## 0.6.0 - 2026-12-30
 
 ### Added
-- Choose your vehicle from a list when you add or edit it: about 4,800 cars and 1,700 motorcycles, each brand with its
+- Choose your vehicle from a list when you add or edit it: about 4,700 cars and 1,700 motorcycles, each brand with its
   models and a picture next to most of them. Search finds a model without choosing the brand first, so "hilux" or "pulsar"
   is enough. Models that are common in Panama and Latin America come first
 - A model you choose shows its picture in the Garage, Stats and Log. Your own picture always comes first. The picture is
