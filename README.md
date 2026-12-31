@@ -14,7 +14,9 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## Features
 - Opens straight to the camera for your default vehicle; AI (plus on-device text recognition) reads the pump and adds the fill-up, with Undo
-- Cars and motorcycles with make, model, year, fuel type, tank size, plate and a photo; edit or delete any time
+- Cars and motorcycles with make, model, year, fuel type, tank size and plate; edit or delete any time
+- Your own picture of each vehicle, from the camera or the phone. You choose which part shows, and it never leaves the phone
+- A light and a dark look that follow the phone's setting
 - Stats: km/L, L/100km or mpg for the last fill-up vs. your average and the previous one, best/worst, trend chart, monthly spend, cost per km
 - Service log with last maintenance and next-due reminders
 - Fix or delete any fill-up from the Log
@@ -32,6 +34,7 @@ Leave the model fields blank: GazAI lists the OpenRouter models that are free an
 
 ## Privacy
 - Your fill-ups, vehicles, photos and settings are stored only on the phone (and in your Android backup, if it's on).
+  The pictures you give your vehicles are never sent anywhere.
 - Each pump photo, receipt or note that GazAI reads is sent to OpenRouter, which passes it to a free model provider,
   together with your vehicles' names, year, make and model (never the plate).
 - Free model providers may log what they receive or use it for training. Allowing free model endpoints in your
@@ -50,5 +53,9 @@ Keep a private backup of the keystore and password. To release:
 3. Run Actions > Release with version `vx.y.z`. It stops if the version, `versionCode` or changelog section doesn't match.
 
 ## Build
-Open in Android Studio, or `./gradlew testDebugUnitTest assembleDebug`. CI runs the tests and Android lint and builds a debug APK for every pull request and every push to `main` (Actions > Build APK).
+Open in Android Studio, or `./gradlew testDebugUnitTest assembleDebug`. The tests also draw every screen, light and dark, with made-up data
+into `app/build/outputs/screenshots` (the `screenshots` download of a CI run). CI runs the tests and Android lint and builds a debug APK for every pull request and every push to `main` (Actions > Build APK).
 Don't install a debug APK over a release one: they are signed with different keys.
+
+## Credits
+The letters are [Albert Sans](https://github.com/usted/Albert-Sans), under the SIL Open Font License 1.1 ([licence](app/src/main/assets/licenses/AlbertSans-OFL.txt)). It comes with the app; nothing is downloaded.
