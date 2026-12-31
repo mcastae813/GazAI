@@ -150,7 +150,7 @@ fun VehiclesScreen(vm: AppViewModel) {
     var heroHeight by remember { mutableIntStateOf(0) }
     val statusBar = WindowInsets.statusBars.getTop(LocalDensity.current)
     val pastPicture by remember(statusBar) { derivedStateOf { heroHeight > 0 && scroll.value > heroHeight - statusBar } }
-    val shown = rememberVehiclePicture(main.photoPath, main.catalogId, large = true)
+    val shown = rememberVehiclePicture(main.photoPath, main.catalogId, main.year, large = true)
     StatusBarOnPicture((main.photoPath != null || shown.bitmap != null) && !pastPicture)
 
     Box(Modifier.fillMaxSize()) {
@@ -209,7 +209,7 @@ private fun Hero(v: Vehicle, shown: ShownPicture, line: String, modifier: Modifi
     val own = v.photoPath != null
     // Pictures of models are mostly wide; showing them wide keeps both ends of the car in sight.
     val aspect = if (own) remember(v.photoPath) { v.photoPath.let { pictureAspect(it) }?.let { PhotoFrame.heroAspect(it) } }
-    else shown.model?.pictureAspect?.coerceIn(0.97f, 1.5f)
+    else shown.model?.pictureAspect?.coerceIn(0.97f, 1.7f)
     // Never so tall that the figures below fall off a phone held sideways.
     val height = with(density) { min(window.width.toDp() / (aspect ?: 1.2f), window.height.toDp() * 0.6f) }
     val hasPicture = if (own) aspect != null else shown.bitmap != null
@@ -275,9 +275,7 @@ private fun SmallCard(v: Vehicle, facts: VehicleFacts, onClick: () -> Unit) {
         shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface,
     ) {
         Row(Modifier.height(IntrinsicSize.Min).heightIn(min = 114.dp)) {
-            VehiclePicture(
-                v.photoPath, v.type, null, Modifier.width(if (largeText()) 104.dp else 152.dp).fillMaxHeight(), catalogId = v.catalogId,
-            )
+            VehiclePicture(v, null, Modifier.width(if (largeText()) 104.dp else 152.dp).fillMaxHeight())
             Column(
                 Modifier.weight(1f).fillMaxHeight().padding(start = 14.dp, end = 10.dp, top = 12.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
@@ -327,10 +325,7 @@ private fun VehicleActions(
 /** A small picture next to a vehicle's name. */
 @Composable
 fun Thumbnail(v: Vehicle, modifier: Modifier = Modifier) {
-    VehiclePicture(
-        v.photoPath, v.type, null, modifier.size(width = 58.dp, height = 43.dp).clip(MaterialTheme.shapes.extraSmall),
-        catalogId = v.catalogId,
-    )
+    VehiclePicture(v, null, modifier.size(width = 58.dp, height = 43.dp).clip(MaterialTheme.shapes.extraSmall))
 }
 
 /** White status bar icons while a picture is behind them; the usual ones again after that. */

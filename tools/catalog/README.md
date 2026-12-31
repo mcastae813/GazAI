@@ -13,7 +13,8 @@ in the work folder, so running it again is quick. Delete that folder to get fres
 In `app/src/main/assets/catalog`:
 - `models.tsv`: one model per line. Wikidata number (or `x-...` for one added by hand, or a number with a year for a
   picture of certain years), `c` or `m`, brand, name, kind of vehicle, other names, flags (`*` common, `+` picture in the
-  app), where Wikimedia keeps the picture, its width and height, and model years
+  app), where Wikimedia keeps the picture, its width and height, the model years on the
+  picture, and the years the model was sold when Wikipedia names them
 - `credits.tsv`: licence and author of every picture
 - `pictures/`: small pictures of the common models
 
@@ -29,6 +30,7 @@ In `app/src/main/assets/catalog`:
   A model that isn't on Wikidata has a source next to it. Don't add one without a source.
 - `brands.tsv`: brands to show, and other spellings of the same brand
 - `pictures.tsv`: a better picture than the one on Wikidata, or `-` for none
-- `generations.tsv`: a few very common models that looked very different over the years, with a picture for each
+- `generations.tsv`: very common models that looked different over the years, with a picture for each group of years. The app
+  shows the one of the year someone chose
 
 After changing any of these, run the script again, look at the new pictures and commit the files it made.

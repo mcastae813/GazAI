@@ -63,7 +63,7 @@ class CatalogTest {
     @Test
     fun theListIsCompleteAndConsistent() {
         assertTrue(catalog.models.size > 5000)
-        assertEquals(catalog.models.size, catalog.models.map { it.id }.toSet().size)
+        assertEquals(catalog.all.size, catalog.all.map { it.id }.toSet().size)
         assertTrue(catalog.models.none { it.brand.isBlank() || it.name.isBlank() })
         for (type in listOf("car", "motorcycle")) {
             assertTrue(catalog.brands(type).size > 50)
@@ -78,7 +78,7 @@ class CatalogTest {
     fun everyPictureHasAFreeLicenceAndAnAuthor() = runBlocking {
         val credits = Catalog.credits(ctx).associateBy { it.model.id }
         val allowed = Regex("CC0|Public domain|CC BY(-SA)? \\d\\.\\d( [a-z]{2})?")
-        for (m in catalog.models.filter { it.picture != null }) {
+        for (m in catalog.all.filter { it.picture != null }) {
             val c = credits[m.id]
             assertNotNull("${m.title} has no credit", c)
             assertTrue("${m.title}: ${c!!.licence}", allowed.matches(c.licence))
@@ -91,8 +91,8 @@ class CatalogTest {
     @Test
     fun everyPictureInTheAppIsThereAndNoOther() {
         val files = ctx.assets.list("catalog/pictures")!!.toSet()
-        assertEquals(files, catalog.models.filter { it.bundled }.map { "${it.id}.webp" }.toSet())
-        assertTrue(catalog.models.filter { it.bundled }.all { it.common && it.picture != null })
+        assertEquals(files, catalog.all.filter { it.bundled }.map { "${it.id}.webp" }.toSet())
+        assertTrue(catalog.all.filter { it.bundled }.all { it.common && it.picture != null })
     }
 
     @Test
@@ -114,42 +114,76 @@ class CatalogTest {
             assertEquals(q, "Yamaha FZ250", search(q, "motorcycle").first().title)
         }
         assertTrue(model("Toyota", "RAV4").bundled && model("Yamaha", "FZ250").bundled)
-        assertEquals("FZ25", model("Yamaha", "FZ250").otherNameFor("fz25"))
-        assertNull(model("Yamaha", "FZ250").otherNameFor("fz250"))
+        assertEquals("Fazer 250", model("Yamaha", "FZ250").otherNameFor("fazer 250"))
+        assertNull(model("Yamaha", "FZ250").otherNameFor("fz25")) // the name on the screen says so already
     }
 
     @Test
-    fun aYearFindsThePictureOfThatYear() {
-        assertEquals("2013–2018", search("rav4 2015").first().years)
-        assertEquals("From 2026", search("rav4 2027").first().details.substringBefore(" ·"))
-        assertEquals("", search("rav4").first().years)
-        // They are pictures of one model, not models of their own.
-        val toyota = catalog.brands("car").first { it.name == "Toyota" }
-        assertEquals(toyota.models.count { it.years.isEmpty() }, toyota.count)
-        assertTrue(catalog.quickPicks("car", 50).all { it.years.isEmpty() })
+    fun aYearDoesNotHideTheModel() {
+        val rav4 = search("rav4 2006").first()
+        assertEquals("Toyota RAV4", rav4.title)
+        assertEquals(2006, Catalog.yearIn("rav4 2006", rav4))
+        assertNull(Catalog.yearIn("rav4", rav4))
+        val peugeot = search("peugeot 2008").first()
+        assertEquals("Peugeot 2008", peugeot.title)
+        assertNull(Catalog.yearIn("peugeot 2008", peugeot))
     }
 
     @Test
-    fun quickPicksAreCommonModelsOfDifferentBrands() {
-        for (type in listOf("car", "motorcycle")) {
-            val picks = catalog.quickPicks(type, 8)
-            assertEquals(8, picks.map { it.brand }.toSet().size)
-            assertTrue(picks.all { it.common && it.type == type })
+    fun thePictureFollowsTheYear() {
+        val id = model("Toyota", "RAV4").id
+        fun years(year: Int?) = catalog.pictured(id, year)!!.years
+        assertEquals("", years(null))
+        assertEquals("2001–2005", years(2005))
+        assertEquals("2006–2008", years(2006))
+        assertEquals("2009–2012", years(2009))
+        assertEquals("2026–", years(2030))
+        assertEquals("1996–2000", years(1994)) // the nearest there is
+        val fz = model("Yamaha", "FZ250")
+        assertEquals(fz, catalog.pictured(fz.id, 2020))
+        assertNull(catalog.pictured("gone", 2020))
+        assertNull(catalog.pictured(null, 2020))
+        // Every one of them belongs to a model and comes with the app.
+        val byYears = catalog.all.filter { it.years.isNotEmpty() }
+        assertTrue(byYears.size > 80)
+        for (m in byYears) {
+            assertEquals(m.title, catalog.model(m.id.substringBeforeLast('-'))?.title)
+            assertTrue(m.title, m.bundled && Regex("\\d{4}–(\\d{4})?").matches(m.years))
         }
     }
 
     @Test
-    fun aVehicleStaysLinkedWhileItsNameSaysSo() {
-        val corolla = model("Toyota", "Corolla")
-        fun linked(make: String, model: String, type: String = "car") = catalog.linked(corolla.id, type, make, model)?.name
-        assertEquals("Corolla", linked("Toyota", "Corolla"))
-        assertEquals("Corolla", linked("toyota ", "corolla XEi 2.0"))
-        assertNull(linked("Toyota", "Corolla Cross"))
-        assertNull(linked("Toyota", "Yaris"))
-        assertNull(linked("Honda", "Corolla"))
-        assertNull(linked("Toyota", "Corolla", "motorcycle"))
-        assertNull(catalog.linked(null, "car", "Toyota", "Corolla"))
-        assertNull(catalog.linked("gone", "car", "Toyota", "Corolla"))
+    fun yearsToChooseFrom() {
+        val rav4 = model("Toyota", "RAV4").yearsSold(2027)!!
+        assertEquals(2027, rav4.first())
+        assertEquals(1994, rav4.last())
+        val tercel = model("Toyota", "Tercel").yearsSold(2027)!!
+        assertEquals(2004, tercel.first()) // the last ones are sold a year later
+        assertNull(model("Yamaha", "FZ250").yearsSold(2027))
+        for (m in catalog.models) m.yearsSold(2027)?.let { assertTrue("${m.title} ${m.sold}", it.isNotEmpty() && it.last() > 1880) }
+    }
+
+    @Test
+    fun findsTheModelOfATypedName() {
+        fun find(make: String, model: String, type: String = "car") = catalog.find(type, make, model)?.name
+        assertEquals("Corolla", find("Toyota", "Corolla"))
+        assertEquals("Corolla", find("toyota ", "corolla XEi 2.0"))
+        assertEquals("Corolla Cross", find("Toyota", "Corolla Cross XEi"))
+        assertNull(find("Toyota", "Corollas"))
+        assertNull(find("Honda", "Corolla"))
+        assertNull(find("Toyota", "Corolla", "motorcycle"))
+        assertNull(find("", ""))
+    }
+
+    @Test
+    fun searchesBrands() {
+        assertEquals("Toyota", catalog.searchBrands("toy", "car").first().name)
+        assertEquals("Mercedes-Benz", catalog.searchBrands("benz", "car").first().name)
+        assertEquals("Citroën", catalog.searchBrands("citroen", "car").first().name)
+        assertTrue(catalog.searchBrands("toyota", "motorcycle").isEmpty())
+        assertTrue(catalog.searchBrands("-", "car").isEmpty())
+        assertEquals("Toyota", catalog.brand("car", "TOYOTA")?.name)
+        assertNull(catalog.brand("car", ""))
     }
 
     @Test
@@ -176,7 +210,13 @@ class CatalogTest {
 
         CatalogPictures.forgetUnused(ctx, listOf(Vehicle(name = "x", type = "car", catalogId = m.id)))
         assertTrue(File(large!!).exists())
+        // The picture of a model for some of its years stays with a vehicle of that model.
+        val some = catalog.pictured(model("Toyota", "RAV4").id, 2006)!!
+        val years = CatalogPictures.download(ctx, some, keep = true)
+        CatalogPictures.forgetUnused(ctx, listOf(Vehicle(name = "x", type = "car", catalogId = m.id), Vehicle(name = "y", type = "car", catalogId = "Q819982")))
+        assertTrue(File(years!!).exists())
         CatalogPictures.forgetUnused(ctx, emptyList())
+        assertFalse(File(years).exists())
         assertFalse(File(large).exists())
     }
 

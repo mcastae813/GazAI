@@ -52,11 +52,15 @@ fun PictureNote(model: CatalogModel, modifier: Modifier = Modifier, edge: Dp = E
         contentAlignment = Alignment.CenterStart,
     ) {
         MutedText(
-            "Picture of the model; yours may be another year or colour." + if (c == null) "" else " ${c.line}.",
+            (if (model.years.isEmpty()) "Picture of the model; yours may be another year or colour."
+            else "Picture of ${article(model.years)} model; yours may be another colour or version.") + if (c == null) "" else " ${c.line}.",
             Modifier.padding(horizontal = edge, vertical = 6.dp),
         )
     }
 }
+
+/** "a 2006–2008", or "a 2026 or newer" for the current one. */
+private fun article(years: String) = if (years.endsWith("–")) "a ${years.dropLast(1)} or newer" else "a $years"
 
 /** Author, licence and where the original is. */
 @Composable

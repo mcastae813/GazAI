@@ -122,6 +122,14 @@ def years(rows, categories):
     return min(first, default=None), max(last + first, default=None), over
 
 
+def sold(categories):
+    """(year introduced, year discontinued) when Wikipedia names the exact years; a decade is not enough."""
+    text = " ; ".join(categories)
+    start = [int(y) for y in re.findall(r"introduced in (?:the )?((?:19|20)\d\d)(?!s)", text)]
+    end = [int(y) for y in re.findall(r"discontinued in (?:the )?((?:19|20)\d\d)(?!s)", text)]
+    return min(start, default=None), max(end, default=None)
+
+
 def collect(rows, names, categories, report, keep=()):
     data = defaultdict(lambda: defaultdict(list))
     for (kind, prop), found in rows.items():
@@ -178,7 +186,7 @@ def collect(rows, names, categories, report, keep=()):
                 break
         models[kind, item] = {
             "kind": kind, "item": item, "brand": brand, "name": name, "label": label, "body": body, "first": first, "last": last,
-            "over": over, "links": max(map(int, d["links"]), default=0), "images": list(dict.fromkeys(d["image"])), "wiki": d["wiki"],
+            "over": over, "sold": sold(cats), "links": max(map(int, d["links"]), default=0), "images": list(dict.fromkeys(d["image"])), "wiki": d["wiki"],
             "about": about, "aliases": list(d["alias"]) + [v for _, v in d["label"]],
             "parents": set(d["partof"] + d["series"] + d["body"]),
         }

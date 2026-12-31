@@ -129,6 +129,27 @@ def common(found, raw):
     return out
 
 
+# Wikipedia's article ends, but the name was used again later, or it was sold for longer in Latin America.
+STILL_SOLD = {"Ford Territory", "Chevrolet Tracker", "Chevrolet N300", "Land Rover Defender", "Jeep Commander", "Chrysler Pacifica", "Volkswagen Beetle"}
+
+
+def sold(m, generations, is_common):
+    """"1994–2012", "1994–", or nothing when Wikipedia doesn't say in which year it was introduced.
+
+    The last year is only used for the common models, where it was checked, and not when it is recent: names come back,
+    and a model often goes on in some countries.
+    """
+    start, end = m.get("sold") or (None, None)
+    if not start:
+        return ""
+    starts = [int(g[:4]) for g in generations]
+    ends = [int(g[5:] or 9999) for g in generations]
+    start = min([start, *starts])
+    if end and (not is_common or end >= 2020 or f"{m['brand']} {m['name']}" in STILL_SOLD or max(ends, default=0) > end or end < start):
+        end = None
+    return f"{start}–{end or ''}"
+
+
 def rank(m):
     """Models sold in recent decades first, then those of unknown age, then the old ones; well-known ones first."""
     last = m["last"]
@@ -171,6 +192,7 @@ def main():
     for item, years, file, *_ in models.table("generations.tsv"):
         generations[item].append((years, file))
         chosen[f"{item}-{years[:4]}"] = file
+    spans = {item: [y for y, _ in g] for item, g in generations.items()}
     entries = [e for m, other, is_common in entries for e in [(m, other, is_common)] + [
         ({**m, "item": f"{m['item']}-{years[:4]}", "years": years}, other, is_common) for years, _ in reversed(generations.pop(m["item"], []))]]
     assert not generations, f"generations.tsv has models that are not in the list: {list(generations)}"
@@ -213,6 +235,7 @@ def main():
             item, "c" if m["kind"] == "car" else "m", m["brand"], m["name"], m["body"] or "", "|".join(aliases(m, other)),
             ("*" if is_common else "") + ("+" if item in bundled else ""),
             path(pic) if pic else "", str(pic["width"]) if pic else "", str(pic["height"]) if pic else "", m.get("years", ""),
+            "" if m.get("years") else sold(m, spans.get(item, []), is_common),
         ])
     today = datetime.date.today().isoformat()
     for name, table in (("models.tsv", lines), ("credits.tsv", credits)):

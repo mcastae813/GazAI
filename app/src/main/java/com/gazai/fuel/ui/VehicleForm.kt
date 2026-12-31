@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.gazai.fuel.AppViewModel
+import com.gazai.fuel.data.Catalog
+import com.gazai.fuel.data.CatalogModel
 import com.gazai.fuel.data.Units
 import com.gazai.fuel.data.Vehicle
 import com.gazai.fuel.data.VehiclePhotos
@@ -64,7 +66,8 @@ fun VehicleForm(vm: AppViewModel, existing: Vehicle?, onDone: () -> Unit, onCanc
     }
     var photo by rememberSaveable(id) { mutableStateOf(existing?.photoPath) }
     var catalogId by rememberSaveable(id) { mutableStateOf(existing?.catalogId) }
-    var choosing by rememberSaveable(id) { mutableStateOf(false) }
+    /** Which drop-down is open: "brand", "model", "year" or none. */
+    var open by rememberSaveable(id) { mutableStateOf("") }
     var err by remember { mutableStateOf<String?>(null) }
     var photoErr by remember { mutableStateOf<String?>(null) }
     val words = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
@@ -84,51 +87,68 @@ fun VehicleForm(vm: AppViewModel, existing: Vehicle?, onDone: () -> Unit, onCanc
         }
     }
 
-    // Nothing was changed that says which model it is, so what was chosen before stays, whatever the list says now.
-    val same = existing != null && catalogId == existing.catalogId && type == existing.type &&
-        make.trim() == existing.make.orEmpty() && model.trim() == existing.model.orEmpty()
-    val catalog = if (catalogId == null) null else rememberCatalog()
-    val chosen = if (same) catalogId else remember(catalog, catalogId, type, make, model) { catalog?.linked(catalogId, type, make, model)?.id }
+    val catalog = rememberCatalog()
+    fun chooseModel(m: CatalogModel) {
+        type = m.type
+        make = m.brand
+        model = m.name
+        catalogId = m.id
+    }
 
-    if (choosing) {
-        CatalogPicker(
-            type, make, onClose = { choosing = false },
-            onTypeIt = { newType, brand ->
-                choosing = false
-                type = newType
-                if (brand != null && make != brand) {
-                    make = brand
-                    model = ""
-                }
-            },
-        ) { m ->
-            choosing = false
-            type = m.type
-            make = m.brand
-            model = m.name
-            catalogId = m.id
+    /** Keeps the model if [brand] has one called that. A model of another brand goes; one typed by hand may stay. */
+    fun chooseBrand(newType: String, brand: String) {
+        if (newType == type && Catalog.plain(brand) == Catalog.plain(make)) {
+            make = brand // only written differently
+            return
         }
+        val fromList = catalogId != null || catalog?.brand(type, make) != null
+        val same = catalog?.find(newType, brand, model)
+        if (same == null && make.isNotBlank() && (fromList || catalog?.brand(newType, brand) != null)) model = ""
+        type = newType
+        make = brand
+        catalogId = same?.id
+    }
+
+    fun chooseType(newType: String) {
+        if (newType == type) return
+        // Honda and Suzuki make both; Toyota makes no motorcycles.
+        val stays = catalog?.brand(type, make) == null || catalog.brand(newType, make) != null
+        chooseBrand(newType, if (stays) make else "")
+    }
+
+    when (open) {
+        "brand" -> BrandList(
+            type, make, onClose = { open = "" },
+            onBrand = { chooseBrand(type, it); open = "" },
+            onModel = { m, y ->
+                chooseModel(m)
+                if (y != null) year = y.toString()
+                open = ""
+            },
+        )
+        "model" -> ModelList(type, make, model, onClose = { open = "" }) { name, m ->
+            model = name
+            catalogId = m?.id
+            open = ""
+        }
+        "year" -> YearList(catalog?.model(catalogId), year, onClose = { open = "" }) { year = it; open = "" }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FormPicture(rememberVehiclePicture(photo, chosen, large = true), photo != null, type) { pickPicture(photo) }
+        FormPicture(rememberVehiclePicture(photo, catalogId, year.toIntOrNull(), large = true), photo != null, type) { pickPicture(photo) }
         photoErr?.let { Notice(it, error = true) }
-        QuietButton("Choose it from the list", { choosing = true }, Modifier.fillMaxWidth(), icon = GazIcons.Search)
-        MutedText("Or type it in below.", Modifier.padding(horizontal = EDGE - PANEL_EDGE))
 
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Choice("Car", type == "car") { type = "car" }
-            Choice("Motorcycle", type == "motorcycle") { type = "motorcycle" }
+            Choice("Car", type == "car") { chooseType("car") }
+            Choice("Motorcycle", type == "motorcycle") { chooseType("motorcycle") }
         }
         Panel(gap = 8.dp) {
-            Field(make, { make = it }, "Make, e.g. Honda", keyboard = words)
-            Field(model, { model = it }, "Model, e.g. Civic or CB500F", keyboard = words)
+            DropField("Brand", make, { open = "brand" })
+            val ready = make.isNotBlank() || model.isNotBlank()
+            DropField("Model", model, { open = "model" }, hint = if (ready) null else "Choose the brand first", enabled = ready)
             FieldPair(
                 { m ->
-                    Field(
-                        year, { year = it.filter(Char::isDigit).take(4) }, "Year", m, hint = "Optional",
-                        keyboard = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    )
+                    DropField("Year", year, { open = "year" }, m, hint = "Optional")
                 },
                 { m ->
                     Field(
@@ -144,11 +164,11 @@ fun VehicleForm(vm: AppViewModel, existing: Vehicle?, onDone: () -> Unit, onCanc
                 }
         }
         Field(plate, { plate = it }, "Plate", hint = "Optional")
-        Field(nickname, { nickname = it }, "Nickname", hint = "Optional, shown instead of the make and model", keyboard = words)
+        Field(nickname, { nickname = it }, "Nickname", hint = "Optional, shown instead of the brand and model", keyboard = words)
         }
         err?.let { Notice(it, error = true) }
         MainButton(if (existing == null) "Add vehicle" else "Save changes", {
-            err = vm.saveVehicle(existing, type, make, model, year, nickname, plate, fuel, tank, photo, chosen)
+            err = vm.saveVehicle(existing, type, make, model, year, nickname, plate, fuel, tank, photo, catalogId)
             if (err == null) {
                 saved[0] = true
                 onDone()

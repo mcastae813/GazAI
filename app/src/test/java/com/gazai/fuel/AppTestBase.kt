@@ -12,8 +12,16 @@ import android.graphics.Path
 import android.graphics.Shader
 import android.net.Uri
 import android.os.Looper
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -102,6 +110,18 @@ abstract class AppTestBase {
     /** For what takes longer the first time, such as reading the list of models. */
     protected fun waitForText(text: String, substring: Boolean = false) {
         compose.waitUntil(30_000) { settle(); compose.onAllNodesWithText(text, substring).fetchSemanticsNodes().isNotEmpty() }
+        settle()
+    }
+
+    /** Opens the drop-down called [field] and waits until [text] is there. */
+    protected fun openDrop(field: String, text: String, substring: Boolean = false) {
+        compose.onNodeWithContentDescription("$field, ", substring = true).performScrollTo().performClick()
+        waitForText(text, substring)
+    }
+
+    protected fun scrollListTo(text: String) {
+        compose.onNode(hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+            .performScrollToNode(hasText(text))
         settle()
     }
 

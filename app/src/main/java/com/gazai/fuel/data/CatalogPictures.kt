@@ -141,7 +141,11 @@ object CatalogPictures {
     /** Removes kept pictures that no vehicle uses any more. */
     fun forgetUnused(ctx: Context, vehicles: List<Vehicle>) {
         val used = vehicles.mapNotNull { it.catalogId }.toSet()
-        keptDir(ctx).listFiles()?.forEach { if (it.name.substringBeforeLast('_') !in used) it.delete() }
+        keptDir(ctx).listFiles()?.forEach {
+            val id = it.name.substringBeforeLast('_')
+            // "Q819982-2006" is the picture of a model for some of its years.
+            if (id !in used && id.substringBeforeLast('-') !in used) it.delete()
+        }
     }
 
     private suspend fun fetchFromWikimedia(ctx: Context, address: String): PictureReply = withContext(Dispatchers.IO) {

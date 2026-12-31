@@ -1,7 +1,9 @@
 package com.gazai.fuel
 
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -14,17 +16,21 @@ import com.gazai.fuel.data.Settings
 import com.gazai.fuel.data.Vehicle
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.time.LocalDate
 import java.util.Collections
 
-/** Choosing a vehicle from the list, typing it by hand, and what is saved. */
+/** The drop-downs for brand, model and year, typing what isn't in them, and what is saved. */
 @RunWith(RobolectricTestRunner::class)
 class CatalogPickerTest : AppTestBase() {
     private fun vehicles() = runBlocking { dao.vehicleList() }
+
+    private fun Vehicle.chosen() = listOf(type, make, model, year, catalogId)
 
     private fun openForm() {
         insert(Vehicle(name = "Old car", type = "car"))
@@ -33,12 +39,34 @@ class CatalogPickerTest : AppTestBase() {
         settle()
     }
 
-    private fun openList() {
-        compose.onNodeWithText("Choose it from the list").performScrollTo().performClick()
-        waitForText("Common models")
+    private fun edit(name: String) {
+        compose.onNodeWithContentDescription("More for $name").performScrollTo().performClick()
+        settle()
+        compose.onNodeWithText("Edit details").performClick()
+        settle()
     }
 
-    private fun search(text: String) = compose.onNode(hasSetTextAction() and hasText("Search, e.g. Hilux or Pulsar")).performTextInput(text)
+    private fun pick(row: String) {
+        scrollListTo(row)
+        compose.onNodeWithText(row).performClick()
+        settle()
+    }
+
+    private fun search(label: String, text: String) {
+        compose.onNode(hasSetTextAction() and hasText(label)).performTextInput(text)
+        settle()
+    }
+
+    private fun typeIt(label: String, text: String) {
+        compose.onNode(hasSetTextAction() and hasText(label)).performTextReplacement(text)
+        settle()
+        compose.onNodeWithText("Use it").performClick()
+        settle()
+    }
+
+    private fun assertField(description: String) {
+        compose.onNodeWithContentDescription(description).assertExists()
+    }
 
     private fun save(button: String = "Add vehicle") {
         compose.onNodeWithText(button).performScrollTo().performClick()
@@ -46,74 +74,134 @@ class CatalogPickerTest : AppTestBase() {
     }
 
     @Test
-    fun choosingBySearchFillsInTheFormAndGivesItAPicture() {
+    fun brandThenModelThenYear() {
         openForm()
-        openList()
-        search("fz250") // while "Car" is chosen
+        compose.onNodeWithContentDescription("Model, nothing chosen, Choose the brand first").assertIsNotEnabled()
+        openDrop("Brand", "Common brands")
+        pick("Toyota")
+        openDrop("Model", "Common models")
+        assertEquals(0, compose.onAllNodesWithText("Civic").fetchSemanticsNodes().size)
+        pick("RAV4")
+        openDrop("Year", "The years the Toyota RAV4 was sold", substring = true)
+        pick("2006")
+        assertField("Brand, Toyota")
+        assertField("Model, RAV4")
+        assertField("Year, 2006, Optional")
+        // The picture is the one of that year.
+        waitForText("Picture of a 2006–2008 model", substring = true)
+        save()
+        assertEquals(listOf("car", "Toyota", "RAV4", 2006, "Q819982"), vehicles().last().chosen())
+        assertEquals("2006 Toyota RAV4", vehicles().last().name)
+    }
+
+    @Test
+    fun searchingTheBrandsAlsoFindsModels() {
+        openForm()
+        openDrop("Brand", "Common brands")
+        search("Brand or model, e.g. Hilux", "fz250") // while "Car" is chosen
         waitForText("Yamaha FZ250")
         compose.onNodeWithText("Yamaha FZ250").performClick()
         waitForText("Add your own picture")
         save()
-        val v = vehicles().last()
-        assertEquals(listOf("motorcycle", "Yamaha", "FZ250", "Yamaha FZ250", "x-yamaha-fz250"), listOf(v.type, v.make, v.model, v.name, v.catalogId))
-        assertNull(v.photoPath)
+        assertEquals(listOf("motorcycle", "Yamaha", "FZ250", null, "x-yamaha-fz250"), vehicles().last().chosen())
+        assertNull(vehicles().last().photoPath)
     }
 
     @Test
-    fun choosingByBrand() {
+    fun aBrandModelAndYearThatAreNotInTheLists() {
         openForm()
-        openList()
-        compose.onNodeWithText("Toyota").performClick()
-        waitForText("Pick your Toyota")
-        compose.onNodeWithText("Corolla").performClick()
+        openDrop("Brand", "Common brands")
+        search("Brand or model, e.g. Hilux", "Zzyzx")
+        waitForText("Nothing called", substring = true)
+        compose.onNodeWithText("Use \"Zzyzx\" as the brand").performClick()
+        settle()
+        // There is no list for this brand, so its model is typed.
+        openDrop("Model", "Type the model")
+        typeIt("Model", "One Turbo")
+        openDrop("Year", "My year isn't here")
+        compose.onNodeWithText("My year isn't here").performClick()
+        settle()
+        typeIt("Year", "3000")
+        waitForText("Enter a year from 1900", substring = true)
+        typeIt("Year", "1931")
+        save()
+        assertEquals(listOf("car", "Zzyzx", "One Turbo", 1931, null), vehicles().last().chosen())
+
+        edit("1931 Zzyzx One Turbo")
+        assertField("Brand, Zzyzx")
+        assertField("Model, One Turbo")
+        assertField("Year, 1931, Optional")
+        save("Save changes")
+        assertEquals(listOf("car", "Zzyzx", "One Turbo", 1931, null), vehicles().last().chosen())
+    }
+
+    @Test
+    fun aTypedModelOfAKnownBrand() {
+        openForm()
+        openDrop("Brand", "Common brands")
+        pick("Toyota")
+        openDrop("Model", "Common models")
+        search("Search Toyota", "RAV4 Limited")
+        waitForText("No Toyota called", substring = true)
+        compose.onNodeWithText("Use \"RAV4 Limited\" as the model").performClick()
         settle()
         save()
-        assertEquals("Toyota Corolla", vehicles().last().name)
-        assertTrue(vehicles().last().catalogId != null)
+        // Still a RAV4, so it has its picture.
+        assertEquals(listOf("car", "Toyota", "RAV4 Limited", null, "Q819982"), vehicles().last().chosen())
     }
 
     @Test
-    fun typingByHandWorksAsBefore() {
-        openForm()
-        openList()
-        compose.onNodeWithText("My model isn't here, I'll type it").performClick()
-        settle()
-        compose.onNodeWithText("Make, e.g. Honda").performScrollTo().performTextInput("Toyota")
-        compose.onNodeWithText("Model, e.g. Civic or CB500F").performScrollTo().performTextInput("Hilux")
-        save()
-        assertEquals("Toyota Hilux", vehicles().last().name)
-        assertNull(vehicles().last().catalogId)
-    }
-
-    @Test
-    fun anotherModelTypedOverTheChosenOneIsNoLongerIt() {
+    fun anotherBrandClearsTheModelThatNoLongerFits() {
         val (id) = insert(Vehicle(name = "Toyota RAV4", type = "car", make = "Toyota", model = "RAV4", catalogId = "Q819982"))
         open(3)
-        fun edit(model: String) {
-            compose.onNodeWithContentDescription("More for ${vehicles().single().name}").performClick()
-            settle()
-            compose.onNodeWithText("Edit details").performClick()
-            settle()
-            compose.onNode(hasSetTextAction() and hasText("Model, e.g. Civic or CB500F")).performScrollTo().performTextReplacement(model)
-            settle()
-            save("Save changes")
-        }
-        edit("RAV4 Limited")
-        assertEquals("Q819982", vehicles().single { it.id == id }.catalogId)
-        edit("Rush")
-        assertNull(vehicles().single { it.id == id }.catalogId)
+        edit("Toyota RAV4")
+        openDrop("Brand", "Common brands")
+        pick("Honda")
+        assertField("Brand, Honda")
+        assertField("Model, nothing chosen")
+        openDrop("Model", "Common models")
+        pick("Civic")
+        // Honda makes both, but the Civic is a car.
+        compose.onNodeWithText("Motorcycle").performScrollTo().performClick()
+        settle()
+        assertField("Brand, Honda")
+        assertField("Model, nothing chosen")
+        compose.onNodeWithText("Car").performScrollTo().performClick()
+        settle()
+        save("Save changes")
+        val v = vehicles().single { it.id == id }
+        assertEquals(listOf("car", "Honda", null, null, null), v.chosen())
     }
 
     @Test
-    fun aModelThatLeftTheListStaysWithItsVehicle() {
-        insert(Vehicle(name = "Toyota X", type = "car", make = "Toyota", model = "X", catalogId = "Q0"))
+    fun savingAnOldVehicleChangesNothing() {
+        val old = arrayOf(
+            // Typed before there was a list, one of a model that is in it now.
+            Vehicle(name = "Mine", type = "car", make = "toyota", model = "corolla xei", year = 2015),
+            Vehicle(name = "Other", type = "motorcycle", make = "Homemade", model = "No. 5", year = 1950),
+            Vehicle(name = "Only a model", type = "car", model = "Sedan"),
+            // Chosen from a list that no longer has it.
+            Vehicle(name = "Gone", type = "car", make = "Toyota", model = "X", catalogId = "Q0"),
+        )
+        insert(*old)
         open(3)
-        compose.onNodeWithContentDescription("More for Toyota X").performClick()
+        for (v in old) {
+            edit(v.name)
+            save("Save changes")
+        }
+        assertEquals(old.map { it.chosen() + it.name }, vehicles().sortedBy { it.id }.map { it.chosen() + it.name })
+    }
+
+    @Test
+    fun theYearCanBeNextYearOrLeftEmpty() {
+        openForm()
+        openDrop("Year", "My year isn't here")
+        pick("${LocalDate.now().year + 1}")
+        openDrop("Year", "My year isn't here")
+        scrollListTo("No year")
+        compose.onNodeWithText("No year").performClick()
         settle()
-        compose.onNodeWithText("Edit details").performClick()
-        settle()
-        save("Save changes")
-        assertEquals("Q0", vehicles().single().catalogId)
+        assertField("Year, nothing chosen, Optional")
     }
 
     @Test
@@ -126,6 +214,7 @@ class CatalogPickerTest : AppTestBase() {
         compose.waitUntil(20_000) { settle(); com.gazai.fuel.data.Catalog.ready != null }
         settle()
         assertEquals(emptyList<String>(), asked)
+        assertNotNull(com.gazai.fuel.data.Catalog.ready)
         app.onActivity { vm(it).updateSettings(vm(it).settings.copy(downloadPictures = true)) }
         compose.waitUntil(20_000) { settle(); asked.isNotEmpty() }
         assertTrue(asked.single(), asked.single().contains("/960px-"))

@@ -15,7 +15,7 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 ## Features
 - Opens straight to the camera for your default vehicle; AI (plus on-device text recognition) reads the pump and adds the fill-up, with Undo
 - Cars and motorcycles with make, model, year, fuel type, tank size and plate; edit or delete any time
-- Choose your vehicle from a list of about 4,700 cars and 1,700 motorcycles, by brand or by searching ("hilux", "pulsar"), or type it in.
+- Choose the brand, model and year of your vehicle from drop-downs with about 4,700 cars and 1,700 motorcycles, or search ("hilux", "pulsar"). What isn't in them you can type in.
   A chosen model comes with a picture
 - Your own picture of each vehicle, from the camera or the phone. You choose which part shows, and it never leaves the phone
 - A light and a dark look that follow the phone's setting

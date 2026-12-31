@@ -38,6 +38,7 @@ import com.gazai.fuel.data.Catalog
 import com.gazai.fuel.data.CatalogModel
 import com.gazai.fuel.data.CatalogPictures
 import com.gazai.fuel.data.PhotoFrame
+import com.gazai.fuel.data.Vehicle
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -114,16 +115,16 @@ fun rememberCatalogPicture(model: CatalogModel?, keep: Boolean, maxSide: Int): P
 /** What there is to show for a vehicle. [model] is set when it is the catalogue's picture, not the owner's. */
 class ShownPicture(val bitmap: ImageBitmap?, val frame: PhotoFrame, val loading: Boolean, val model: CatalogModel?)
 
-/** The owner's picture if there is one, otherwise the catalogue's picture of the model they chose. */
+/** The owner's picture if there is one, otherwise the catalogue's picture of the model they chose, of about that [year]. */
 @Composable
-fun rememberVehiclePicture(path: String?, catalogId: String?, large: Boolean): ShownPicture {
+fun rememberVehiclePicture(path: String?, catalogId: String?, year: Int?, large: Boolean): ShownPicture {
     val maxSide = if (large) 1400 else 500
     if (path != null || catalogId == null) {
         val (bitmap, loading) = rememberPicture(path, maxSide)
         return ShownPicture(bitmap, path?.let { PhotoFrame.fromPath(it) } ?: PhotoFrame(), loading, null)
     }
     val catalog = rememberCatalog()
-    val model = catalog?.model(catalogId)
+    val model = remember(catalog, catalogId, year) { catalog?.pictured(catalogId, year) }
     val (bitmap, loading) = rememberCatalogPicture(model, keep = true, maxSide)
     return ShownPicture(bitmap, PhotoFrame(), loading || catalog == null, model)
 }
@@ -134,9 +135,8 @@ fun rememberVehiclePicture(path: String?, catalogId: String?, large: Boolean): S
  * [description] is read by screen readers; leave it null where the vehicle's name is right next to the picture.
  */
 @Composable
-fun VehiclePicture(
-    path: String?, type: String, description: String?, modifier: Modifier = Modifier, large: Boolean = false, catalogId: String? = null,
-) = VehiclePicture(rememberVehiclePicture(path, catalogId, large), type, description, modifier)
+fun VehiclePicture(v: Vehicle, description: String?, modifier: Modifier = Modifier) =
+    VehiclePicture(rememberVehiclePicture(v.photoPath, v.catalogId, v.year, large = false), v.type, description, modifier)
 
 @Composable
 fun VehiclePicture(shown: ShownPicture, type: String, description: String?, modifier: Modifier = Modifier) {

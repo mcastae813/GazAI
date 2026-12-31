@@ -220,7 +220,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val clean = { x: String -> x.trim().ifBlank { null } }
         val describe = listOfNotNull(y?.toString(), clean(make), clean(model)).joinToString(" ")
         val name = nickname.trim().ifBlank { describe }
-        if (name.isBlank()) return "Enter the make and model, or a name."
+        if (name.isBlank()) return "Choose the brand and model, or enter a nickname."
         fun Vehicle.withForm() = copy(
             name = name, type = type, make = clean(make), model = clean(model), year = y,
             plate = clean(plate), fuelType = clean(fuelType), tankLiters = tankL, catalogId = catalogId,
