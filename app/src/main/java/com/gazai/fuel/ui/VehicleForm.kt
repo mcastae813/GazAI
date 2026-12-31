@@ -63,6 +63,8 @@ fun VehicleForm(vm: AppViewModel, existing: Vehicle?, onDone: () -> Unit, onCanc
         mutableStateOf(existing?.tankLiters?.let { fmt(if (s.imperial) it / Units.L_PER_GAL else it, 1) }.orEmpty())
     }
     var photo by rememberSaveable(id) { mutableStateOf(existing?.photoPath) }
+    var catalogId by rememberSaveable(id) { mutableStateOf(existing?.catalogId) }
+    var choosing by rememberSaveable(id) { mutableStateOf(false) }
     var err by remember { mutableStateOf<String?>(null) }
     var photoErr by remember { mutableStateOf<String?>(null) }
     val words = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
@@ -82,9 +84,37 @@ fun VehicleForm(vm: AppViewModel, existing: Vehicle?, onDone: () -> Unit, onCanc
         }
     }
 
+    // Nothing was changed that says which model it is, so what was chosen before stays, whatever the list says now.
+    val same = existing != null && catalogId == existing.catalogId && type == existing.type &&
+        make.trim() == existing.make.orEmpty() && model.trim() == existing.model.orEmpty()
+    val catalog = if (catalogId == null) null else rememberCatalog()
+    val chosen = if (same) catalogId else remember(catalog, catalogId, type, make, model) { catalog?.linked(catalogId, type, make, model)?.id }
+
+    if (choosing) {
+        CatalogPicker(
+            type, make, onClose = { choosing = false },
+            onTypeIt = { newType, brand ->
+                choosing = false
+                type = newType
+                if (brand != null && make != brand) {
+                    make = brand
+                    model = ""
+                }
+            },
+        ) { m ->
+            choosing = false
+            type = m.type
+            make = m.brand
+            model = m.name
+            catalogId = m.id
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FormPicture(photo, type) { pickPicture(photo) }
+        FormPicture(rememberVehiclePicture(photo, chosen, large = true), photo != null, type) { pickPicture(photo) }
         photoErr?.let { Notice(it, error = true) }
+        QuietButton("Choose it from the list", { choosing = true }, Modifier.fillMaxWidth(), icon = GazIcons.Search)
+        MutedText("Or type it in below.", Modifier.padding(horizontal = EDGE - PANEL_EDGE))
 
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Choice("Car", type == "car") { type = "car" }
@@ -118,7 +148,7 @@ fun VehicleForm(vm: AppViewModel, existing: Vehicle?, onDone: () -> Unit, onCanc
         }
         err?.let { Notice(it, error = true) }
         MainButton(if (existing == null) "Add vehicle" else "Save changes", {
-            err = vm.saveVehicle(existing, type, make, model, year, nickname, plate, fuel, tank, photo)
+            err = vm.saveVehicle(existing, type, make, model, year, nickname, plate, fuel, tank, photo, chosen)
             if (err == null) {
                 saved[0] = true
                 onDone()
@@ -130,13 +160,13 @@ fun VehicleForm(vm: AppViewModel, existing: Vehicle?, onDone: () -> Unit, onCanc
 
 /** The picture at the top of the form. All of it can be tapped. */
 @Composable
-private fun FormPicture(photo: String?, type: String, onClick: () -> Unit) {
+private fun FormPicture(shown: ShownPicture, own: Boolean, type: String, onClick: () -> Unit) = Column {
     Box(
         Modifier.widthIn(max = 460.dp).fillMaxWidth().clip(MaterialTheme.shapes.large)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        if (photo == null) {
+        if (!own && shown.bitmap == null && !shown.loading) {
             Column(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer).padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -148,10 +178,11 @@ private fun FormPicture(photo: String?, type: String, onClick: () -> Unit) {
                 PictureLabel("Add a picture")
             }
         } else {
-            VehiclePicture(photo, type, null, Modifier.fillMaxWidth().aspectRatio(CARD_ASPECT), large = true)
-            PictureLabel("Change picture", Modifier.padding(12.dp))
+            VehiclePicture(shown, type, null, Modifier.fillMaxWidth().aspectRatio(CARD_ASPECT))
+            PictureLabel(if (own) "Change picture" else "Add your own picture", Modifier.padding(12.dp))
         }
     }
+    if (shown.model != null && shown.bitmap != null) PictureNote(shown.model, edge = EDGE - PANEL_EDGE)
 }
 
 /** A label on top of a picture, readable on any photo. */

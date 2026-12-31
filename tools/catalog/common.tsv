@@ -1,0 +1,595 @@
+# Models that are common in Panama and Latin America, most common first within each brand. They come first in the app
+# and their pictures are the ones that come with it. Order and choice: ADAP figures in La Prensa (Panama, 2026),
+# bestsellingcarsblog.com (Panama, 2025), Andemos figures in El Carro Colombiano (motorcycles, 2025), tvsmotor.com/es/pa.
+# kind, brand, name, name or number on Wikidata when different ("-" = not there), body, other names, source for "-"
+car	Toyota	Hilux
+car	Toyota	Yaris
+car	Toyota	Yaris Cross
+car	Toyota	Corolla
+car	Toyota	RAV4
+car	Toyota	Land Cruiser Prado			Prado
+car	Toyota	Corolla Cross
+car	Toyota	Fortuner
+car	Toyota	Agya		Hatchback	Wigo
+car	Toyota	Rush		SUV
+car	Toyota	Raize		SUV
+car	Toyota	Land Cruiser
+car	Toyota	HiAce		Van
+car	Toyota	4Runner
+car	Toyota	Tacoma
+car	Toyota	Avanza
+car	Toyota	Camry
+car	Toyota	Prius
+car	Toyota	FJ Cruiser
+car	Toyota	Tercel
+car	Toyota	Tundra
+car	Toyota	Highlander
+car	Toyota	Sienna
+car	Toyota	Echo	Platz	Sedan
+car	Toyota	Innova
+car	Toyota	Vios
+car	Toyota	Sequoia
+car	Toyota	C-HR
+car	Toyota	Veloz		Minivan
+car	Hyundai	Grand i10	i10	Hatchback	i10|i10 Sedan|Xcent|Aura
+car	Hyundai	Accent			Verna|Solaris
+car	Hyundai	Creta
+car	Hyundai	Tucson
+car	Hyundai	Santa Fe
+car	Hyundai	Elantra	Avante (Elantra)	Sedan	Avante
+car	Hyundai	Venue
+car	Hyundai	Kona
+car	Hyundai	Sonata
+car	Hyundai	Porter		Pickup	H-100|H100
+car	Hyundai	H-1	Starex	Van	Starex|H1
+car	Hyundai	Getz
+car	Hyundai	Atos			Santro
+car	Hyundai	Palisade
+car	Hyundai	Staria
+car	Hyundai	Stargazer
+car	Hyundai	i20
+car	Hyundai	Eon
+car	Hyundai	ix35
+car	Hyundai	Veloster
+car	Hyundai	Galloper
+car	Hyundai	Ioniq 5
+car	Kia	Soluto	Pegas	Sedan	Pegas
+car	Kia	Picanto	morning	Hatchback	Morning
+car	Kia	Sportage
+car	Kia	Seltos
+car	Kia	Sonet
+car	Kia	Rio
+car	Kia	Sorento
+car	Kia	Cerato			Forte|K3
+car	Kia	K3	K3 (2023)	Sedan
+car	Kia	Carnival			Sedona
+car	Kia	Carens
+car	Kia	K2700	Bongo	Pickup	Bongo|K2500|Frontier
+car	Kia	Niro
+car	Kia	Stonic
+car	Kia	Soul	Heart	Hatchback
+car	Kia	Telluride
+car	Kia	K5			Optima
+car	Kia	Mohave
+car	Kia	EV6
+car	Kia	EV5
+car	Kia	EV3
+car	Suzuki	Jimny
+car	Suzuki	Swift
+car	Suzuki	Vitara
+car	Suzuki	Grand Vitara
+car	Suzuki	Baleno
+car	Suzuki	Fronx
+car	Suzuki	Ertiga
+car	Suzuki	XL7	Q97374668
+car	Suzuki	Alto
+car	Suzuki	S-Presso
+car	Suzuki	Celerio
+car	Suzuki	Dzire	Q30640335	Sedan	Swift Dzire
+car	Suzuki	Ciaz
+car	Suzuki	SX4
+car	Suzuki	S-Cross
+car	Suzuki	Ignis
+car	Suzuki	APV	Q1528343	Van
+car	Suzuki	Carry		Pickup
+car	Suzuki	Samurai		SUV	SJ410|SJ413
+car	Suzuki	Aerio
+car	Nissan	Frontier	Q1465915	Pickup	Navara|NP300
+car	Nissan	Versa
+car	Nissan	Kicks
+car	Nissan	X-Trail
+car	Nissan	Qashqai
+car	Nissan	Sentra
+car	Nissan	March	Micra	Hatchback	Micra
+car	Nissan	Tiida
+car	Nissan	Pathfinder
+car	Nissan	Patrol
+car	Nissan	Magnite
+car	Nissan	Almera
+car	Nissan	Urvan	Caravan	Van	NV350|Caravan
+car	Nissan	Juke
+car	Nissan	Murano
+car	Nissan	Sunny			Tsuru
+car	Nissan	Altima
+car	Nissan	Rogue
+car	Nissan	Xterra
+car	Nissan	Leaf
+car	Mitsubishi	L200	Triton	Pickup	Triton|Strada
+car	Mitsubishi	Montero Sport	Pajero Sport	SUV	Pajero Sport|Nativa
+car	Mitsubishi	Outlander
+car	Mitsubishi	ASX			Outlander Sport|RVR
+car	Mitsubishi	Xpander
+car	Mitsubishi	Mirage			Space Star
+car	Mitsubishi	Montero	Pajero	SUV	Pajero
+car	Mitsubishi	Eclipse Cross
+car	Mitsubishi	Lancer
+car	Mitsubishi	Attrage		Sedan	Mirage G4
+car	Mitsubishi	Xforce
+car	Mitsubishi	Galant
+car	Mitsubishi	L300	Delica	Van	Delica
+car	Isuzu	D-Max			TF
+car	Isuzu	MU-X
+car	Isuzu	Trooper
+car	Isuzu	Rodeo
+car	Honda	CR-V
+car	Honda	Civic
+car	Honda	HR-V			Vezel
+car	Honda	City
+car	Honda	Fit		Hatchback	Jazz
+car	Honda	Accord
+car	Honda	Pilot
+car	Honda	WR-V
+car	Honda	BR-V
+car	Honda	ZR-V
+car	Honda	Odyssey
+car	Honda	Ridgeline
+car	Honda	Passport
+car	Geely	Coolray	Binyue	SUV	Binyue|SX11
+car	Geely	Emgrand
+car	Geely	Azkarra	Boyue	SUV	Boyue|Atlas|Emgrand X7 Sport
+car	Geely	GX3 Pro	Yuanjing X3	SUV	Vision X3|GX3
+car	Geely	Monjaro	Xingyue L	SUV	Xingyue L|KX11
+car	Geely	Okavango	Haoyue	SUV	Haoyue
+car	Geely	Starray	-	SUV	Boyue L	https://en.wikipedia.org/wiki/Geely_Boyue#L
+car	Geely	Geometry C
+car	Geely	EX5	Galaxy E5	SUV	Galaxy E5
+car	Geely	EX2
+car	Geely	CK
+car	Geely	MK	KingKong	Sedan	KingKong
+car	Jetour	X70
+car	Jetour	Dashing
+car	Jetour	T2	Traveller	SUV	Traveller
+car	Jetour	X90
+car	Jetour	X50	Q130612019	SUV
+car	Changan	CS15
+car	Changan	CS35 Plus
+car	Changan	CS55 Plus	CS55	SUV	CS55
+car	Changan	Alsvin		Sedan
+car	Changan	UNI-T
+car	Changan	UNI-K
+car	Changan	CS75 Plus	CS75	SUV	CS75
+car	Changan	Hunter	F70	Pickup	F70|Kaicene F70
+car	Changan	CS95
+car	Changan	CS85
+car	Changan	Star		Van
+car	Chery	Tiggo 2	Q51532980	SUV	Tiggo 3x|Tiggo 2 Pro
+car	Chery	Tiggo 4	Q43539709	SUV	Tiggo 5x|Tiggo 4 Pro
+car	Chery	Tiggo 7
+car	Chery	Tiggo 8
+car	Chery	QQ
+car	Chery	Arrizo 5
+car	Chery	Tiggo	Tiggo	SUV	Tiggo 3
+car	MG	ZS
+car	MG	3
+car	MG	5
+car	MG	HS
+car	MG	One
+car	MG	RX5	Q39079970	SUV	Roewe RX5
+car	MG	4 EV
+car	BYD	Yuan Plus	Atto 3	SUV	Atto 3
+car	BYD	Dolphin
+car	BYD	Seagull			Dolphin Mini|Dolphin Surf
+car	BYD	Song Plus			Seal U
+car	BYD	Shark		Pickup
+car	BYD	Seal
+car	BYD	Tang
+car	BYD	Han
+car	BYD	Yuan
+car	BYD	F0
+car	BYD	F3
+car	BYD	Song Pro
+car	GAC	GS3			Emzoom
+car	GAC	GS4
+car	GAC	Emkoo		SUV
+car	GAC	GS8
+car	GAC	GA4
+car	GAC	Empow
+car	Forthing	T5 EVO
+car	Forthing	T5
+car	Kaiyi	X3	Cowin X3	SUV
+car	Kaiyi	KY7	Kunlun	SUV	X7|Kunlun
+car	Kaiyi	E5	Cowin Xuandu	Sedan	Xuandu
+car	Haval	H6
+car	Haval	Jolion	Chulian	SUV
+car	Haval	H2
+car	Haval	H9
+car	Great Wall	Wingle 5	Wingle	Pickup	Wingle
+car	Great Wall	Poer	Pao	Pickup	Cannon|Pao
+car	Great Wall	Wingle 7
+car	JAC	S3	Refine S3	SUV	JS3|T5
+car	JAC	S2	Refine S2	SUV	JS2|T40
+car	JAC	T6	Shuailing T6	Pickup
+car	JAC	T8	Shuailing T8	Pickup
+car	JAC	JS4	Q105605010	SUV
+car	JAC	Sunray		Van
+car	Foton	Tunland
+car	Foton	View		Van	CS2
+car	DFSK	Glory 580	Q60789678	SUV	Fengon 580
+car	DFSK	K-Series		Van	C31|C35
+car	DFSK	Glory 500	Q101961385	SUV	Fengon 500
+car	Dongfeng	Rich		Pickup
+car	Soueast	DX3
+car	Jaecoo	J7
+car	Omoda	C5	Q111462303	SUV	Omoda 5
+car	Exeed	TXL	TX	SUV	TX
+car	Exeed	LX
+car	Lynk & Co	01
+car	Lynk & Co	06	Q100500249
+car	Maxus	T60
+car	Maxus	G10
+car	Maxus	V80	Q106356363	Van
+car	BAIC	X35	Senova X35	SUV
+car	BAIC	BJ40
+car	BAIC	X55	Q111691784	SUV	Beijing X7
+car	Ford	Ranger
+car	Ford	F-150	Q16568510	Pickup	F150
+car	Ford	Explorer
+car	Ford	Escape
+car	Ford	EcoSport
+car	Ford	Edge
+car	Ford	Territory
+car	Ford	Everest
+car	Ford	Bronco Sport
+car	Ford	Bronco
+car	Ford	Maverick	Maverick pickup	Pickup
+car	Ford	Mustang
+car	Ford	Fiesta
+car	Ford	Focus
+car	Ford	Fusion	Fusion Americas	Sedan
+car	Ford	Expedition
+car	Ford	Transit
+car	Ford	Super Duty	Q3267790	Pickup	F-250|F-350
+car	Chevrolet	Spark
+car	Chevrolet	Aveo
+car	Chevrolet	Groove	Q55394282	SUV	Baojun 510
+car	Chevrolet	Captiva
+car	Chevrolet	Tracker			Trax
+car	Chevrolet	Onix
+car	Chevrolet	Silverado
+car	Chevrolet	Tahoe
+car	Chevrolet	Colorado			S-10
+car	Chevrolet	Equinox
+car	Chevrolet	Trailblazer
+car	Chevrolet	Sail
+car	Chevrolet	Cruze
+car	Chevrolet	Traverse
+car	Chevrolet	Suburban
+car	Chevrolet	Optra	Q25113621	Sedan	Lacetti
+car	Chevrolet	N300	Q8039204	Van	N400|Move
+car	Chevrolet	Camaro
+car	Chevrolet	Blazer	Blazer (2018)	SUV
+car	Chevrolet	Montana
+car	Mazda	CX-5
+car	Mazda	Mazda2		Hatchback	2|Demio
+car	Mazda	Mazda3		Sedan	3|Axela
+car	Mazda	CX-30
+car	Mazda	CX-3
+car	Mazda	BT-50
+car	Mazda	CX-9
+car	Mazda	CX-50
+car	Mazda	Mazda6			6|Atenza
+car	Mazda	CX-90
+car	Mazda	323	Familia	Sedan	Familia|Protegé|Allegro
+car	Mazda	CX-7
+car	Mazda	CX-60
+car	Volkswagen	Jetta
+car	Volkswagen	Gol
+car	Volkswagen	Amarok
+car	Volkswagen	Tiguan
+car	Volkswagen	T-Cross
+car	Volkswagen	Polo
+car	Volkswagen	Virtus
+car	Volkswagen	Taos
+car	Volkswagen	Golf
+car	Volkswagen	Nivus	Taigo	SUV	Taigo
+car	Volkswagen	Teramont	Atlas	SUV	Atlas
+car	Volkswagen	Beetle			Escarabajo|Käfer|Vocho
+car	Volkswagen	Saveiro		Pickup
+car	Volkswagen	Voyage		Sedan
+car	Volkswagen	Touareg
+car	Volkswagen	Passat
+car	Renault	Duster	Duster/Dacia Duster	SUV
+car	Renault	Kwid
+car	Renault	Logan	Q668565	Sedan
+car	Renault	Sandero	Q926562	Hatchback	Stepway
+car	Renault	Oroch	Q22969024	Pickup	Duster Oroch
+car	Renault	Koleos
+car	Renault	Kangoo
+car	Renault	Kardian
+car	Renault	Clio
+car	Renault	Captur
+car	Peugeot	208
+car	Peugeot	2008
+car	Peugeot	3008
+car	Peugeot	Partner
+car	Peugeot	206
+car	Peugeot	Landtrek
+car	Peugeot	5008
+car	Citroën	C3
+car	Citroën	Berlingo
+car	Citroën	C4 Cactus
+car	Fiat	Mobi
+car	Fiat	500	New 500	Hatchback
+car	Fiat	Uno
+car	Fiat	Argo
+car	Fiat	Strada		Pickup
+car	Fiat	Pulse
+car	Fiat	Cronos
+car	Fiat	Fiorino
+car	Subaru	Forester
+car	Subaru	XV			Crosstrek
+car	Subaru	Outback
+car	Subaru	Impreza
+car	Subaru	WRX
+car	Subaru	Legacy
+car	Jeep	Wrangler
+car	Jeep	Grand Cherokee
+car	Jeep	Compass
+car	Jeep	Renegade
+car	Jeep	Cherokee
+car	Jeep	Gladiator
+car	Jeep	Commander
+car	SsangYong	Rexton
+car	SsangYong	Korando
+car	SsangYong	Actyon
+car	SsangYong	Musso
+car	SsangYong	Tivoli
+car	SsangYong	Torres
+car	Dodge	Durango
+car	Dodge	Journey
+car	Dodge	Charger
+car	Dodge	Challenger
+car	Ram	1500	1500	Pickup
+car	Ram	700	-	Pickup		https://en.wikipedia.org/wiki/Fiat_Strada
+car	Mercedes-Benz	C-Class
+car	Mercedes-Benz	GLC
+car	Mercedes-Benz	GLE	GLE-Class	SUV	M-Class|ML
+car	Mercedes-Benz	Sprinter		Van
+car	Mercedes-Benz	A-Class
+car	Mercedes-Benz	E-Class
+car	Mercedes-Benz	GLA
+car	Mercedes-Benz	GLB	GLB-Class	SUV
+car	Mercedes-Benz	G-Class
+car	BMW	3 Series
+car	BMW	X1
+car	BMW	X3
+car	BMW	X5
+car	BMW	5 Series
+car	BMW	X6
+car	BMW	1 Series
+car	Audi	Q3
+car	Audi	Q5
+car	Audi	A3
+car	Audi	A4
+car	Audi	Q7
+car	Audi	Q2
+car	Lexus	NX
+car	Lexus	RX
+car	Lexus	LX
+car	Lexus	UX
+car	Lexus	IS
+car	Volvo	XC40
+car	Volvo	XC60
+car	Volvo	XC90
+car	Volvo	EX30
+car	Porsche	Cayenne
+car	Porsche	Macan
+car	Porsche	911
+car	Land Rover	Range Rover
+car	Land Rover	Range Rover Evoque
+car	Land Rover	Range Rover Sport
+car	Land Rover	Defender
+car	Land Rover	Discovery	Discovery series
+car	Land Rover	Discovery Sport
+car	Mini	Cooper	Hatch	Hatchback	Hatch
+car	Mini	Countryman
+car	Mahindra	Scorpio
+car	Mahindra	XUV300
+car	Mahindra	Pik Up	Scorpio Getaway	Pickup	Scorpio Getaway
+car	Daihatsu	Terios
+car	Daihatsu	Sirion
+car	Daihatsu	Charade
+car	Daewoo	Matiz
+car	Daewoo	Lanos
+car	Daewoo	Nubira
+car	Daewoo	Damas		Van	Labo
+car	Tesla	Model Y
+car	Tesla	Model 3
+car	GMC	Sierra		Pickup
+car	GMC	Yukon		SUV
+car	GMC	Terrain
+car	Acura	MDX
+car	Acura	RDX
+car	Infiniti	QX60
+car	Infiniti	QX80
+car	Cadillac	Escalade
+car	Chrysler	Pacifica
+car	Chrysler	300
+car	Lincoln	Navigator
+car	SEAT	Ibiza
+car	SEAT	León
+car	SEAT	Ateca
+car	Škoda	Kushaq
+car	Škoda	Fabia
+car	Škoda	Octavia
+motorcycle	Bajaj	Pulsar			Pulsar 150|Pulsar 180|Pulsar 200|Pulsar N125|Pulsar N250
+motorcycle	Bajaj	Pulsar NS200	Q19895488	Naked	Pulsar 200NS|NS 200
+motorcycle	Bajaj	Boxer	-	Standard	Boxer BM150|Boxer 100|Boxer 150	https://www.bajajauto.com/es-co/bikes
+motorcycle	Bajaj	CT 100		Standard	CT100|Boxer CT100|CT125
+motorcycle	Bajaj	Discover	Q4848825	Standard
+motorcycle	Bajaj	Dominar 400	-	Touring	Dominar|Dominar 250	https://www.bajajauto.com/es-co/bikes
+motorcycle	Bajaj	Platina	Q4848832	Standard
+motorcycle	Bajaj	Avenger		Cruiser
+motorcycle	Suzuki	GN125	GN 125	Standard	GN 125
+motorcycle	Suzuki	Gixxer		Naked	GSX150|Gixxer 150|Gixxer 250|Gixxer SF
+motorcycle	Suzuki	DR150	-	Dual-sport		https://www.elcarrocolombiano.com/industria/colombia-top-10-mundial-motos-record-ventas-2025-ranking-mas-vendidas/
+motorcycle	Suzuki	AX100	Q27963730	Standard	AX4
+motorcycle	Suzuki	EN125	-	Standard	EN 125|EN125-2A	https://en.wikipedia.org/wiki/List_of_Suzuki_motorcycles
+motorcycle	Suzuki	V-Strom 250
+motorcycle	Suzuki	V-Strom 650
+motorcycle	Suzuki	DR650		Dual-sport	DR 650
+motorcycle	Suzuki	DR-Z400		Dual-sport	DRZ400
+motorcycle	Suzuki	GS500		Naked
+motorcycle	Suzuki	GSX-R1000		Sport
+motorcycle	Suzuki	GSX-R750		Sport
+motorcycle	Suzuki	Hayabusa		Sport	GSX1300R
+motorcycle	Suzuki	Access 125		Scooter
+motorcycle	Yamaha	FZ16		Naked	FZ|FZ-S|FZN150|FZ 150|Fazer
+motorcycle	Yamaha	FZ250	-	Naked	FZ25|FZ 25|Fazer 250|FZS 25	https://www.yamahamotos.cl/wp-content/uploads/2025/09/FZ-25-CONNECTED.pdf
+motorcycle	Yamaha	YBR125		Standard	YBR 125
+motorcycle	Yamaha	XTZ125	-	Dual-sport	XTZ 125	https://en.wikipedia.org/wiki/List_of_Yamaha_motorcycles
+motorcycle	Yamaha	XTZ 250	XTZ 250	Dual-sport	Lander|XTZ250
+motorcycle	Yamaha	NMAX		Scooter	NMAX 155
+motorcycle	Yamaha	MT-15		Naked	MTN155|MT15
+motorcycle	Yamaha	YZF-R15	Q4022458	Sport	R15
+motorcycle	Yamaha	YZF-R3		Sport	R3
+motorcycle	Yamaha	MT-03		Naked	MT03
+motorcycle	Yamaha	MT-07		Naked	MT07
+motorcycle	Yamaha	MT-09		Naked	MT09
+motorcycle	Yamaha	YZF-R1		Sport	R1
+motorcycle	Yamaha	YZF-R6		Sport	R6
+motorcycle	Yamaha	YZF-R7	Q112577883	Sport	R7
+motorcycle	Yamaha	BWS	Bws	Scooter	Zuma|BW's
+motorcycle	Yamaha	Crypton	Q16327172	Underbone	T110|T115
+motorcycle	Yamaha	XMAX		Scooter
+motorcycle	Yamaha	DT125		Dual-sport	DT 125
+motorcycle	Yamaha	Ténéré 700	Tenere 700	Dual-sport	Tenere 700
+motorcycle	Yamaha	RX-135		Standard	RX 100|RX 115|RX135
+motorcycle	Yamaha	Aerox	Q1332081	Scooter	GDR155|NVX
+motorcycle	Yamaha	WR250R		Dual-sport
+motorcycle	Honda	XR150L	-	Dual-sport	XR 150L	https://hondamotospanama.com/catalogo/xr150l
+motorcycle	Honda	XR190L	-	Dual-sport	XR 190L	https://en.wikipedia.org/wiki/Honda_XR_series
+motorcycle	Honda	CB190R	-	Naked	CB 190R	https://commons.wikimedia.org/wiki/Category:Honda_CB190R
+motorcycle	Honda	CG125		Standard	CG 125
+motorcycle	Honda	CB125F		Standard	CB 125F
+motorcycle	Honda	Navi		Scooter
+motorcycle	Honda	CBF150S	-	Standard	CBF 150	https://hondamotospanama.com/catalogo/cbf150s
+motorcycle	Honda	CB300 Twister	-	Naked	CB 300F|Twister	https://hondamotospanama.com/catalogo/cb300-twister
+motorcycle	Honda	X-Blade 160	-	Naked	X-Blade	https://hondamotospanama.com/catalogo/x-blade-160
+motorcycle	Honda	NX190	-	Dual-sport	NX 190|CB190X	https://hondamotospanama.com/catalogo/nx190
+motorcycle	Honda	Dio		Scooter
+motorcycle	Honda	Wave	Wave series	Underbone	Wave 110
+motorcycle	Honda	PCX		Scooter
+motorcycle	Honda	Elite	Q5892446	Scooter	Elite 125
+motorcycle	Honda	XRE300		Dual-sport	XRE 300
+motorcycle	Honda	CB500	CB500 twin	Naked	CB500F|CB500X
+motorcycle	Honda	CRF250L		Dual-sport
+motorcycle	Honda	CRF 300 L		Dual-sport	CRF300L|CRF 300 Rally
+motorcycle	Honda	Africa Twin		Dual-sport	CRF1000L|CRF1100L
+motorcycle	Honda	CBR600RR		Sport
+motorcycle	Honda	CBR1000RR		Sport	Fireblade
+motorcycle	Honda	CBR250R		Sport
+motorcycle	Honda	CB300R		Naked
+motorcycle	Honda	NC750X		Touring	NC700X
+motorcycle	Honda	Grom		Naked	MSX125
+motorcycle	Honda	Rebel 500	CMX500 Rebel	Cruiser	Rebel|CMX500
+motorcycle	Honda	Gold Wing		Touring	GL1800
+motorcycle	Honda	Super Cub		Underbone	C70|C90
+motorcycle	Honda	CRF150L		Dual-sport
+motorcycle	Honda	Transalp		Dual-sport	XL750
+motorcycle	Hero	Hunk		Naked	Hunk 125R|Hunk 160R|Hunk 150
+motorcycle	Hero	XPulse 200		Dual-sport	Xpulse
+motorcycle	Hero	Splendor	Q5742704	Standard	Eco Deluxe|HF Deluxe
+motorcycle	Hero	Passion		Standard
+motorcycle	Hero	Karizma		Sport
+motorcycle	TVS	Apache		Naked	Apache RTR 160|Apache RTR 180|Apache RTR 200
+motorcycle	TVS	Raider 125	-	Naked	Raider	https://www.tvsmotor.com/es/pa
+motorcycle	TVS	Ntorq 125		Scooter	Ntorq
+motorcycle	TVS	Apache RR 310		Sport
+motorcycle	TVS	Apache RTR 310		Naked
+motorcycle	TVS	Ronin	Q136379200	Standard
+motorcycle	TVS	HLX 150	-	Standard	HLX 125|Star HLX	https://www.tvsmotor.com/es/pa
+motorcycle	AKT	NKD 125	-	Naked	AK125 NKD|NKD	https://www.elcarrocolombiano.com/industria/colombia-top-10-mundial-motos-record-ventas-2025-ranking-mas-vendidas/
+motorcycle	AKT	AK110	-	Underbone		https://www.elcarrocolombiano.com/industria/colombia-top-10-mundial-motos-record-ventas-2025-ranking-mas-vendidas/
+motorcycle	Kawasaki	Ninja 400		Sport
+motorcycle	Kawasaki	Ninja 300		Sport
+motorcycle	Kawasaki	Ninja 250R		Sport	Ninja 250
+motorcycle	Kawasaki	KLR650		Dual-sport	KLR 650
+motorcycle	Kawasaki	Versys 650		Touring
+motorcycle	Kawasaki	Versys-X 300	Versys-X 250/300	Dual-sport	Versys-X 250
+motorcycle	Kawasaki	Z400		Naked
+motorcycle	Kawasaki	Z650		Naked
+motorcycle	Kawasaki	Z900		Naked
+motorcycle	Kawasaki	Ninja 650	ER-6	Sport	ER-6|ER-6f
+motorcycle	Kawasaki	Ninja ZX-6R		Sport	ZX6R
+motorcycle	Kawasaki	Ninja ZX-10R		Sport	ZX10R
+motorcycle	Kawasaki	Z125		Naked	Z125 Pro
+motorcycle	Kawasaki	KLX250S		Dual-sport	KLX 250|KLX 150
+motorcycle	Kawasaki	Vulcan S	Q95567621	Cruiser	Vulcan 650
+motorcycle	KTM	200 Duke	Duke 200	Naked	Duke 200
+motorcycle	KTM	390 Duke		Naked	Duke 390
+motorcycle	KTM	RC 390	Q15822358	Sport	RC390|RC 200
+motorcycle	KTM	390 Adventure	Q131072230	Dual-sport	Adventure 390
+motorcycle	KTM	790 Duke		Naked
+motorcycle	KTM	1290 Super Adventure		Dual-sport
+motorcycle	KTM	690 Enduro		Dual-sport
+motorcycle	Royal Enfield	Himalayan		Dual-sport
+motorcycle	Royal Enfield	Classic 350	Q30636956	Standard	Classic
+motorcycle	Royal Enfield	Hunter 350		Standard
+motorcycle	Royal Enfield	Meteor 350	Meteor	Cruiser	Meteor
+motorcycle	Royal Enfield	Interceptor 650		Standard
+motorcycle	Royal Enfield	Continental GT		Standard
+motorcycle	Royal Enfield	Bullet	Q7374148	Standard
+motorcycle	Benelli	TNT 300	BN 302	Naked	302S|BN302
+motorcycle	Benelli	TRK 502	TRK	Touring	TRK
+motorcycle	Benelli	Leoncino		Standard	Leoncino 500
+motorcycle	Benelli	Imperiale 400		Standard
+motorcycle	Benelli	TNT 135	TNT	Naked	TNT 125
+motorcycle	Benelli	302R		Sport
+motorcycle	Keeway	RKF		Naked	RKF 125
+motorcycle	CFMoto	650NK	650	Naked	650 NK|650 MT
+motorcycle	CFMoto	675SR-R		Sport
+motorcycle	Voge	500DS	-	Touring		https://en.wikipedia.org/wiki/Loncin_Motorcycle_Co.,_Ltd.
+motorcycle	Kymco	Agility		Scooter	Agility 125
+motorcycle	Kymco	Downtown		Scooter
+motorcycle	SYM	Symphony		Scooter
+motorcycle	SYM	Cruisym		Scooter
+motorcycle	Vespa	Primavera		Scooter
+motorcycle	Vespa	GTS		Scooter	GTS 300
+motorcycle	Vespa	LX		Scooter
+motorcycle	BMW	R 1250 GS		Dual-sport	R1250GS
+motorcycle	BMW	R 1200 GS		Dual-sport	R1200GS
+motorcycle	BMW	R1300GS		Dual-sport	R 1300 GS
+motorcycle	BMW	G 310 GS		Dual-sport	G310GS
+motorcycle	BMW	G310R		Naked	G 310 R
+motorcycle	BMW	F 800 GS	F 800 GS (K72)	Dual-sport	F800GS
+motorcycle	BMW	F750GS		Dual-sport	F 750 GS
+motorcycle	BMW	F850GS		Dual-sport	F 850 GS
+motorcycle	BMW	S1000RR		Sport	S 1000 RR
+motorcycle	BMW	S 1000 R		Naked	S1000R
+motorcycle	Harley-Davidson	Sportster		Cruiser	Iron 883|Forty-Eight
+motorcycle	Harley-Davidson	Softail		Cruiser	Fat Boy
+motorcycle	Harley-Davidson	Road King		Touring
+motorcycle	Harley-Davidson	Street		Cruiser	Street 750|Street 500
+motorcycle	Harley-Davidson	Pan America		Dual-sport
+motorcycle	Ducati	Monster		Naked
+motorcycle	Ducati	Multistrada		Touring
+motorcycle	Ducati	Scrambler	Scrambler (2015)	Standard
+motorcycle	Ducati	Panigale V4		Sport
+motorcycle	Triumph	Bonneville		Standard
+motorcycle	Triumph	Street Triple		Naked
+motorcycle	Triumph	Tiger 900		Dual-sport
+motorcycle	Triumph	Speed 400		Naked
+motorcycle	Aprilia	RS 660		Sport
+motorcycle	Husqvarna	Svartpilen		Naked	Svartpilen 401|Vitpilen
+motorcycle	Hyosung	GT250		Sport	GT250R

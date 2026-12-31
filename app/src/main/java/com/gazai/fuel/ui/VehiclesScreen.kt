@@ -150,15 +150,17 @@ fun VehiclesScreen(vm: AppViewModel) {
     var heroHeight by remember { mutableIntStateOf(0) }
     val statusBar = WindowInsets.statusBars.getTop(LocalDensity.current)
     val pastPicture by remember(statusBar) { derivedStateOf { heroHeight > 0 && scroll.value > heroHeight - statusBar } }
-    StatusBarOnPicture(main.photoPath != null && !pastPicture)
+    val shown = rememberVehiclePicture(main.photoPath, main.catalogId, large = true)
+    StatusBarOnPicture((main.photoPath != null || shown.bitmap != null) && !pastPicture)
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = 28.dp)) {
             val facts = remember(main, entries, service, s) { VehicleFacts(main, entries, service, s) }
             Hero(
-                main, vehicleLine(main, facts.odometer), Modifier.onSizeChanged { heroHeight = it.height },
+                main, shown, vehicleLine(main, facts.odometer), Modifier.onSizeChanged { heroHeight = it.height },
                 onPicture = { changePicture(main) }, onMore = { actionsFor = main.id },
             )
+            if (shown.model != null && shown.bitmap != null) PictureNote(shown.model)
             vm.photoError?.let {
                 Box(Modifier.padding(start = PANEL_EDGE, end = PANEL_EDGE, top = 16.dp)) { Notice(it, error = true) }
             }
@@ -201,18 +203,23 @@ fun VehiclesScreen(vm: AppViewModel) {
 
 /** The default vehicle, filling the top of the screen up to and behind the status bar. */
 @Composable
-private fun Hero(v: Vehicle, line: String, modifier: Modifier, onPicture: () -> Unit, onMore: () -> Unit) {
+private fun Hero(v: Vehicle, shown: ShownPicture, line: String, modifier: Modifier, onPicture: () -> Unit, onMore: () -> Unit) {
     val density = LocalDensity.current
     val window = LocalWindowInfo.current.containerSize
-    val aspect = remember(v.photoPath) { v.photoPath?.let { pictureAspect(it) }?.let { PhotoFrame.heroAspect(it) } }
+    val own = v.photoPath != null
+    // Pictures of models are mostly wide; showing them wide keeps both ends of the car in sight.
+    val aspect = if (own) remember(v.photoPath) { v.photoPath?.let { pictureAspect(it) }?.let { PhotoFrame.heroAspect(it) } }
+    else shown.model?.pictureAspect?.coerceIn(0.97f, 1.5f)
     // Never so tall that the figures below fall off a phone held sideways.
     val height = with(density) { min(window.width.toDp() / (aspect ?: 1.2f), window.height.toDp() * 0.6f) }
-    val hasPicture = aspect != null
+    val hasPicture = if (own) aspect != null else shown.bitmap != null
     val onColor = if (hasPicture) Color.White else MaterialTheme.colorScheme.onSecondaryContainer
 
     Box(modifier.fillMaxWidth().heightIn(min = height)) {
         VehiclePicture(
-            v.photoPath, v.type, if (hasPicture) "Picture of ${v.name}" else null, Modifier.matchParentSize(), large = true,
+            shown, v.type,
+            if (!hasPicture) null else if (own) "Picture of ${v.name}" else "Picture of a ${shown.model?.title}",
+            Modifier.matchParentSize(),
         )
         if (hasPicture) {
             Box(
@@ -241,7 +248,7 @@ private fun Hero(v: Vehicle, line: String, modifier: Modifier, onPicture: () -> 
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             // Says it in words while there is no picture; a round button is enough after that.
-            if (hasPicture) PictureIcon(GazIcons.Picture, "Change picture", true, onPicture)
+            if (hasPicture) PictureIcon(GazIcons.Picture, if (own) "Change picture" else "Add your own picture", true, onPicture)
             else MainButton("Add a picture", onPicture, icon = GazIcons.Camera)
             PictureIcon(GazIcons.More, "More for ${v.name}", hasPicture, onMore)
         }
@@ -268,7 +275,9 @@ private fun SmallCard(v: Vehicle, facts: VehicleFacts, onClick: () -> Unit) {
         shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface,
     ) {
         Row(Modifier.height(IntrinsicSize.Min).heightIn(min = 114.dp)) {
-            VehiclePicture(v.photoPath, v.type, null, Modifier.width(if (largeText()) 104.dp else 152.dp).fillMaxHeight())
+            VehiclePicture(
+                v.photoPath, v.type, null, Modifier.width(if (largeText()) 104.dp else 152.dp).fillMaxHeight(), catalogId = v.catalogId,
+            )
             Column(
                 Modifier.weight(1f).fillMaxHeight().padding(start = 14.dp, end = 10.dp, top = 12.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
@@ -309,7 +318,7 @@ private fun VehicleActions(
             }
         }
         ActionLine(GazIcons.Edit, "Edit details", onClick = then(onEdit))
-        ActionLine(GazIcons.Picture, if (v.photoPath == null) "Add a picture" else "Change picture", onClick = then(onPicture))
+        ActionLine(GazIcons.Picture, if (v.photoPath != null) "Change picture" else if (v.catalogId != null) "Add your own picture" else "Add a picture", onClick = then(onPicture))
         if (!isDefault) ActionLine(GazIcons.Star, "Make default", onClick = then(onDefault))
         ActionLine(GazIcons.Delete, "Delete", danger = true, onClick = then(onDelete))
     }
@@ -318,7 +327,10 @@ private fun VehicleActions(
 /** A small picture next to a vehicle's name. */
 @Composable
 fun Thumbnail(v: Vehicle, modifier: Modifier = Modifier) {
-    VehiclePicture(v.photoPath, v.type, null, modifier.size(width = 58.dp, height = 43.dp).clip(MaterialTheme.shapes.extraSmall))
+    VehiclePicture(
+        v.photoPath, v.type, null, modifier.size(width = 58.dp, height = 43.dp).clip(MaterialTheme.shapes.extraSmall),
+        catalogId = v.catalogId,
+    )
 }
 
 /** White status bar icons while a picture is behind them; the usual ones again after that. */

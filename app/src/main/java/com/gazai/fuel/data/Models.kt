@@ -20,6 +20,8 @@ data class Vehicle(
     /** e.g. "Regular", "Premium", "Diesel" */
     val fuelType: String? = null,
     val tankLiters: Double? = null,
+    /** The model it was chosen as in the list ([CatalogModel.id]); null when it was typed. Gives it a picture. */
+    val catalogId: String? = null,
 ) {
     /** "2019 Honda CB500F" style description from the details that are filled in. */
     fun describe(): String = listOfNotNull(year?.toString(), make, model).joinToString(" ")

@@ -13,12 +13,15 @@ import android.graphics.Shader
 import android.net.Uri
 import android.os.Looper
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.gazai.fuel.data.AppDb
+import com.gazai.fuel.data.CatalogPictures
 import com.gazai.fuel.data.FuelEntry
 import com.gazai.fuel.data.MaintenanceRecord
+import com.gazai.fuel.data.PictureReply
 import com.gazai.fuel.data.Settings
 import com.gazai.fuel.data.SettingsStore
 import com.gazai.fuel.data.Vehicle
@@ -47,10 +50,14 @@ abstract class AppTestBase {
         closeDb()
         showSystemBars()
         saveSettings(Settings())
+        // Tests never use the internet: as if Wikimedia had nothing.
+        CatalogPictures.reset()
+        CatalogPictures.fetch = { _, _ -> PictureReply(404, null, null) }
     }
 
     @After
     fun closeApp() {
+        CatalogPictures.reset()
         scenario?.close()
         closeDb()
     }
@@ -90,6 +97,12 @@ abstract class AppTestBase {
         Thread.sleep(40)
         shadowOf(Looper.getMainLooper()).idle()
         compose.waitForIdle()
+    }
+
+    /** For what takes longer the first time, such as reading the list of models. */
+    protected fun waitForText(text: String, substring: Boolean = false) {
+        compose.waitUntil(30_000) { settle(); compose.onAllNodesWithText(text, substring).fetchSemanticsNodes().isNotEmpty() }
+        settle()
     }
 
     /** Answers the camera or photo picker that the app just opened. */

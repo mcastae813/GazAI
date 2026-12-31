@@ -1,0 +1,250 @@
+# The brands in the catalogue: kind, the name people use, other ways Wikidata writes it (separated by |).
+# "Range Rover=Range Rover": names that start like this keep those words as part of the model.
+car	Acura
+car	Aion
+car	Alfa Romeo
+car	Alpina
+car	Alpine
+car	AMC
+car	Aston Martin	Aston-Martin
+car	Arcfox
+car	Audi
+car	Austin
+car	Autobianchi
+car	Avatr
+car	BAIC	Beijing Auto|Beijing
+car	Baojun
+car	BAW
+car	Bentley
+car	Bestune	Besturn|FAW Bestune
+car	BMW
+car	Brilliance
+car	Bugatti
+car	Buick
+car	BYD	BYD Auto
+car	Cadillac
+car	Changan	Chang'an|Chana|Oshan
+car	Chery
+car	Chevrolet
+car	Chrysler
+car	Citroën	Citroen
+car	Cupra	CUPRA
+car	Dacia
+car	Daewoo
+car	Daihatsu
+car	Datsun
+car	De Tomaso
+car	DeLorean
+car	Denza
+car	DFSK
+car	Dodge
+car	Dongfeng	Aeolus|Dongfeng Aeolus
+car	DS	DS Automobiles
+car	Eagle
+car	Exeed
+car	FAW
+car	Ferrari
+car	Fiat	FIAT|Fiat Professional
+car	Fisker
+car	Ford	Ford Motor Company|Ford Australia|Ford of Europe|Ford of Britain
+car	Forthing
+car	Foton
+car	GAC	GAC Trumpchi|Trumpchi
+car	Geely	Geely Auto|Geely Emgrand=Emgrand|Emgrand=Emgrand
+car	Genesis
+car	Geo
+car	GMC
+car	Great Wall	GWM|Great Wall Motor
+car	Hafei
+car	Haima
+car	Haval
+car	Holden
+car	Honda
+car	Hongqi
+car	Hummer
+car	Hyundai	Hyundai Motor Company
+car	Infiniti
+car	Innocenti
+car	Isuzu
+car	Iveco
+car	JAC
+car	Jaecoo
+car	Jaguar
+car	Jeep
+car	Jensen
+car	Jetour
+car	Jinbei
+car	JMC
+car	Kaiyi
+car	Kia
+car	Koenigsegg
+car	Lada	VAZ|AvtoVAZ
+car	Lamborghini
+car	Lancia
+car	Land Rover	Range Rover=Range Rover|Jaguar Land Rover
+car	Leapmotor
+car	Lexus
+car	Li Auto	Li
+car	Lifan
+car	Lincoln
+car	Lotus
+car	Lucid
+car	Luxgen
+car	Lynk & Co
+car	Mahindra
+car	Maruti Suzuki	Maruti
+car	Maserati
+car	Maxus	LDV
+car	Maybach
+car	Mazda
+car	McLaren
+car	Mercedes-Benz	Mercedes|Mercedes-AMG|Mercedes-Maybach|Mercedes-Benz Group|Daimler-Benz AG
+car	Mercury
+car	MG
+car	Mini	MINI
+car	Mitsubishi	Mitsubishi Motors
+car	Mitsuoka
+car	Morgan
+car	Neta
+car	Nio	NIO
+car	Nissan
+car	Oldsmobile
+car	Omoda
+car	Opel
+car	Ora
+car	Pagani
+car	Perodua
+car	Peugeot
+car	Plymouth
+car	Polestar
+car	Pontiac
+car	Porsche
+car	Proton
+car	Ram
+car	Renault
+car	Renault Samsung	Renault Korea|Samsung|Renault Samsung Motors
+car	Rivian
+car	Rolls-Royce
+car	Rover
+car	Roewe
+car	Saab
+car	Saturn
+car	Scion
+car	SEAT	Seat
+car	Seres
+car	Simca
+car	Škoda	Skoda
+car	Smart	smart
+car	Soueast
+car	SsangYong	Ssangyong|KGM|KG Mobility
+car	Subaru
+car	Suzuki	Suzuki Motor Corporation
+car	SWM
+car	Tank
+car	Tata
+car	Tesla
+car	Tofaş	Tofas
+car	Toyota
+car	Troller
+car	Trabant
+car	Triumph
+car	TVR
+car	UAZ
+car	Vauxhall
+car	Venucia
+car	VinFast
+car	Volkswagen	VW
+car	Volvo
+car	Voyah
+car	Wey	WEY
+car	Wuling
+car	Xiaomi
+car	XPeng	Xpeng
+car	Zastava
+car	Zeekr
+car	Zotye
+motorcycle	AJP
+motorcycle	AJS
+motorcycle	AKT
+motorcycle	Aprilia
+motorcycle	Ather
+motorcycle	Bajaj
+motorcycle	Benelli
+motorcycle	Beta
+motorcycle	Bimota
+motorcycle	BMW	BMW Motorrad
+motorcycle	BSA
+motorcycle	Buell
+motorcycle	Bultaco
+motorcycle	Cagiva
+motorcycle	CFMoto	CF Moto|CFMOTO|CF MOTO
+motorcycle	Daelim	DNA
+motorcycle	Derbi
+motorcycle	Ducati
+motorcycle	Energica
+motorcycle	Fantic
+motorcycle	Gas Gas	GasGas
+motorcycle	Genuine
+motorcycle	Gilera
+motorcycle	Harley-Davidson	Harley Davidson
+motorcycle	Haojue
+motorcycle	Hero	Hero Honda
+motorcycle	Honda
+motorcycle	Horex
+motorcycle	Husaberg
+motorcycle	Husqvarna
+motorcycle	Hyosung	KR Motors
+motorcycle	Indian
+motorcycle	Italika
+motorcycle	Italjet
+motorcycle	Izh
+motorcycle	Jawa
+motorcycle	Kawasaki
+motorcycle	Keeway
+motorcycle	KTM
+motorcycle	Kymco	KYMCO|Kwang Yang Motor
+motorcycle	Lambretta
+motorcycle	Laverda
+motorcycle	Lifan
+motorcycle	Loncin
+motorcycle	Mahindra
+motorcycle	Malaguti
+motorcycle	Mash
+motorcycle	MBK
+motorcycle	Minsk
+motorcycle	Modenas
+motorcycle	Montesa
+motorcycle	Moto Guzzi
+motorcycle	Moto Morini
+motorcycle	Mutt
+motorcycle	MV Agusta
+motorcycle	MZ
+motorcycle	Norton
+motorcycle	Ola
+motorcycle	Peugeot
+motorcycle	PGO
+motorcycle	Piaggio
+motorcycle	Puch
+motorcycle	QJ Motor	QJMotor|Qianjiang
+motorcycle	Rieju
+motorcycle	Royal Enfield
+motorcycle	Sachs
+motorcycle	Sherco
+motorcycle	Simson
+motorcycle	Suzuki	Suzuki Motor Corporation
+motorcycle	SWM
+motorcycle	SYM
+motorcycle	Tomos
+motorcycle	Triumph
+motorcycle	TVS
+motorcycle	Ural
+motorcycle	Vespa	Piaggio Vespa
+motorcycle	Victory
+motorcycle	VinFast
+motorcycle	Voge
+motorcycle	Voxan
+motorcycle	Yamaha
+motorcycle	Zero
+motorcycle	Zongshen
+motorcycle	Zontes
+motorcycle	Zündapp
