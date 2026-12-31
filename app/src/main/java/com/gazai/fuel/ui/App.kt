@@ -79,13 +79,15 @@ fun App(vm: AppViewModel) {
     ) { pad ->
         // Edge-to-edge: the window no longer shrinks for the keyboard, so pad for it here. Every screen keeps
         // clear of the status bar by itself, because the Garage draws its picture behind it.
-        Column(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize()) {
-            when (vm.tab) {
-                0 -> AddScreen(vm, takePhoto)
-                1 -> DashboardScreen(vm)
-                2 -> LogScreen(vm)
-                3 -> VehiclesScreen(vm)
-                else -> SettingsScreen(vm)
+        CompositionLocalProvider(LocalPictureDownloads provides vm.settings.downloadPictures) {
+            Column(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize()) {
+                when (vm.tab) {
+                    0 -> AddScreen(vm, takePhoto)
+                    1 -> DashboardScreen(vm)
+                    2 -> LogScreen(vm)
+                    3 -> VehiclesScreen(vm)
+                    else -> SettingsScreen(vm)
+                }
             }
         }
     }

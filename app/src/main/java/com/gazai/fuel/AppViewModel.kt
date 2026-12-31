@@ -15,6 +15,7 @@ import com.gazai.fuel.ai.Ocr
 import com.gazai.fuel.ai.OpenRouter
 import com.gazai.fuel.ai.ParsedFill
 import com.gazai.fuel.data.AppDb
+import com.gazai.fuel.data.CatalogPictures
 import com.gazai.fuel.data.FuelEntry
 import com.gazai.fuel.data.MaintenanceRecord
 import com.gazai.fuel.data.Settings
@@ -203,11 +204,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /**
      * Adds ([existing] == null) or updates a vehicle from the form. Text inputs are as typed; tank is in
      * display units. [photo] is the picture the form shows: a draft (see [VehiclePhotos]), the vehicle's own, or
-     * null for none. Returns an error message, or null on success.
+     * null for none. [catalogId] is the model chosen from the list, or null when it was typed. Returns an error
+     * message, or null on success.
      */
     fun saveVehicle(
         existing: Vehicle?, type: String, make: String, model: String, year: String,
-        nickname: String, plate: String, fuelType: String, tank: String, photo: String?,
+        nickname: String, plate: String, fuelType: String, tank: String, photo: String?, catalogId: String? = null,
     ): String? {
         val y = year.trim().takeIf { it.isNotEmpty() }?.let { it.toIntOrNull() ?: return "Year must be a number like 2019." }
         if (y != null && (y < 1900 || y > LocalDate.now().year + 1)) return "Year looks wrong."
@@ -218,10 +220,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val clean = { x: String -> x.trim().ifBlank { null } }
         val describe = listOfNotNull(y?.toString(), clean(make), clean(model)).joinToString(" ")
         val name = nickname.trim().ifBlank { describe }
-        if (name.isBlank()) return "Enter the make and model, or a name."
+        if (name.isBlank()) return "Choose the brand and model, or enter a nickname."
         fun Vehicle.withForm() = copy(
             name = name, type = type, make = clean(make), model = clean(model), year = y,
-            plate = clean(plate), fuelType = clean(fuelType), tankLiters = tankL,
+            plate = clean(plate), fuelType = clean(fuelType), tankLiters = tankL, catalogId = catalogId,
         )
         viewModelScope.launch {
             if (existing == null) {
@@ -235,8 +237,15 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 dao.updateVehicle(fresh.withForm())
                 changePhoto(existing.id, photo)
             }
+            forgetUnusedPictures()
         }
         return null
+    }
+
+    /** Downloaded pictures of models that no vehicle uses any more. */
+    private suspend fun forgetUnusedPictures() {
+        val vehicles = dao.vehicleList()
+        withContext(Dispatchers.IO) { CatalogPictures.forgetUnused(getApplication(), vehicles) }
     }
 
     fun deleteVehicle(v: Vehicle) = viewModelScope.launch {
@@ -247,6 +256,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         photo?.let { File(it).delete() }
         if (settings.defaultVehicleId == v.id) updateSettings(settings.copy(defaultVehicleId = -1))
         if (selectedVehicleId == v.id) selectedVehicleId = null
+        forgetUnusedPictures()
     }
 
     fun setDefault(v: Vehicle) = updateSettings(settings.copy(defaultVehicleId = v.id))

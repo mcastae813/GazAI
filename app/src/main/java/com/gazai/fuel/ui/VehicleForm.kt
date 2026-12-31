@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.gazai.fuel.AppViewModel
+import com.gazai.fuel.data.Catalog
+import com.gazai.fuel.data.CatalogModel
 import com.gazai.fuel.data.Units
 import com.gazai.fuel.data.Vehicle
 import com.gazai.fuel.data.VehiclePhotos
@@ -63,6 +65,9 @@ fun VehicleForm(vm: AppViewModel, existing: Vehicle?, onDone: () -> Unit, onCanc
         mutableStateOf(existing?.tankLiters?.let { fmt(if (s.imperial) it / Units.L_PER_GAL else it, 1) }.orEmpty())
     }
     var photo by rememberSaveable(id) { mutableStateOf(existing?.photoPath) }
+    var catalogId by rememberSaveable(id) { mutableStateOf(existing?.catalogId) }
+    /** Which drop-down is open: "brand", "model", "year" or none. */
+    var open by rememberSaveable(id) { mutableStateOf("") }
     var err by remember { mutableStateOf<String?>(null) }
     var photoErr by remember { mutableStateOf<String?>(null) }
     val words = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
@@ -82,23 +87,68 @@ fun VehicleForm(vm: AppViewModel, existing: Vehicle?, onDone: () -> Unit, onCanc
         }
     }
 
+    val catalog = rememberCatalog()
+    fun chooseModel(m: CatalogModel) {
+        type = m.type
+        make = m.brand
+        model = m.name
+        catalogId = m.id
+    }
+
+    /** Keeps the model if [brand] has one called that. A model of another brand goes; one typed by hand may stay. */
+    fun chooseBrand(newType: String, brand: String) {
+        if (newType == type && Catalog.plain(brand) == Catalog.plain(make)) {
+            make = brand // only written differently
+            return
+        }
+        val fromList = catalogId != null || catalog?.brand(type, make) != null
+        val same = catalog?.find(newType, brand, model)
+        if (same == null && make.isNotBlank() && (fromList || catalog?.brand(newType, brand) != null)) model = ""
+        type = newType
+        make = brand
+        catalogId = same?.id
+    }
+
+    fun chooseType(newType: String) {
+        if (newType == type) return
+        // Honda and Suzuki make both; Toyota makes no motorcycles.
+        val stays = catalog?.brand(type, make) == null || catalog.brand(newType, make) != null
+        chooseBrand(newType, if (stays) make else "")
+    }
+
+    when (open) {
+        "brand" -> BrandList(
+            type, make, onClose = { open = "" },
+            onBrand = { chooseBrand(type, it); open = "" },
+            onModel = { m, y ->
+                chooseModel(m)
+                if (y != null) year = y.toString()
+                open = ""
+            },
+        )
+        "model" -> ModelList(type, make, model, onClose = { open = "" }) { name, m ->
+            model = name
+            catalogId = m?.id
+            open = ""
+        }
+        "year" -> YearList(catalog?.model(catalogId), year, onClose = { open = "" }) { year = it; open = "" }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FormPicture(photo, type) { pickPicture(photo) }
+        FormPicture(rememberVehiclePicture(photo, catalogId, year.toIntOrNull(), large = true), photo != null, type) { pickPicture(photo) }
         photoErr?.let { Notice(it, error = true) }
 
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Choice("Car", type == "car") { type = "car" }
-            Choice("Motorcycle", type == "motorcycle") { type = "motorcycle" }
+            Choice("Car", type == "car") { chooseType("car") }
+            Choice("Motorcycle", type == "motorcycle") { chooseType("motorcycle") }
         }
         Panel(gap = 8.dp) {
-            Field(make, { make = it }, "Make, e.g. Honda", keyboard = words)
-            Field(model, { model = it }, "Model, e.g. Civic or CB500F", keyboard = words)
+            DropField("Brand", make, { open = "brand" })
+            val ready = make.isNotBlank() || model.isNotBlank()
+            DropField("Model", model, { open = "model" }, hint = if (ready) null else "Choose the brand first", enabled = ready)
             FieldPair(
                 { m ->
-                    Field(
-                        year, { year = it.filter(Char::isDigit).take(4) }, "Year", m, hint = "Optional",
-                        keyboard = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    )
+                    DropField("Year", year, { open = "year" }, m, hint = "Optional")
                 },
                 { m ->
                     Field(
@@ -114,11 +164,11 @@ fun VehicleForm(vm: AppViewModel, existing: Vehicle?, onDone: () -> Unit, onCanc
                 }
         }
         Field(plate, { plate = it }, "Plate", hint = "Optional")
-        Field(nickname, { nickname = it }, "Nickname", hint = "Optional, shown instead of the make and model", keyboard = words)
+        Field(nickname, { nickname = it }, "Nickname", hint = "Optional, shown instead of the brand and model", keyboard = words)
         }
         err?.let { Notice(it, error = true) }
         MainButton(if (existing == null) "Add vehicle" else "Save changes", {
-            err = vm.saveVehicle(existing, type, make, model, year, nickname, plate, fuel, tank, photo)
+            err = vm.saveVehicle(existing, type, make, model, year, nickname, plate, fuel, tank, photo, catalogId)
             if (err == null) {
                 saved[0] = true
                 onDone()
@@ -130,13 +180,13 @@ fun VehicleForm(vm: AppViewModel, existing: Vehicle?, onDone: () -> Unit, onCanc
 
 /** The picture at the top of the form. All of it can be tapped. */
 @Composable
-private fun FormPicture(photo: String?, type: String, onClick: () -> Unit) {
+private fun FormPicture(shown: ShownPicture, own: Boolean, type: String, onClick: () -> Unit) = Column {
     Box(
         Modifier.widthIn(max = 460.dp).fillMaxWidth().clip(MaterialTheme.shapes.large)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        if (photo == null) {
+        if (!own && shown.bitmap == null && !shown.loading) {
             Column(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer).padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -148,10 +198,11 @@ private fun FormPicture(photo: String?, type: String, onClick: () -> Unit) {
                 PictureLabel("Add a picture")
             }
         } else {
-            VehiclePicture(photo, type, null, Modifier.fillMaxWidth().aspectRatio(CARD_ASPECT), large = true)
-            PictureLabel("Change picture", Modifier.padding(12.dp))
+            VehiclePicture(shown, type, null, Modifier.fillMaxWidth().aspectRatio(CARD_ASPECT))
+            PictureLabel(if (own) "Change picture" else "Add your own picture", Modifier.padding(12.dp))
         }
     }
+    if (shown.model != null && shown.bitmap != null) PictureNote(shown.model, edge = EDGE - PANEL_EDGE)
 }
 
 /** A label on top of a picture, readable on any photo. */

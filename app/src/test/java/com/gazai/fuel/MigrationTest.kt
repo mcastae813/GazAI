@@ -4,6 +4,8 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.gazai.fuel.data.AppDb
+import com.gazai.fuel.data.Vehicle
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -83,6 +85,34 @@ class MigrationTest {
             "INSERT INTO maintenance (vehicleId, dateMillis, odometerKm, type, cost, notes, nextDueKm) VALUES (1, 0, 5000.0, 'Oil change', 40.0, NULL, 10000.0)",
         )
         assertEquals(listOf("Car|null|0"), openAndRead())
+    }
+
+    @Test
+    fun migratesFromVersion3() {
+        createRaw(
+            3,
+            "CREATE TABLE IF NOT EXISTS `vehicles` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `type` TEXT NOT NULL, " +
+                "`photoPath` TEXT, `make` TEXT, `model` TEXT, `year` INTEGER, `plate` TEXT, `fuelType` TEXT, `tankLiters` REAL)",
+            v1Fuel, v1Index,
+            "CREATE TABLE IF NOT EXISTS `maintenance` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `vehicleId` INTEGER NOT NULL, " +
+                "`dateMillis` INTEGER NOT NULL, `odometerKm` REAL, `type` TEXT NOT NULL, `cost` REAL NOT NULL, `notes` TEXT, `nextDueKm` REAL, " +
+                "FOREIGN KEY(`vehicleId`) REFERENCES `vehicles`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+            "CREATE INDEX IF NOT EXISTS `index_maintenance_vehicleId` ON `maintenance` (`vehicleId`)",
+            "INSERT INTO vehicles (id, name, type, photoPath, make, model, year, plate, fuelType, tankLiters) " +
+                "VALUES (1, '2019 Toyota RAV4', 'car', '/p.jpg', 'Toyota', 'RAV4', 2019, 'TEST 1', 'Regular', 55.0)",
+            "INSERT INTO fuel_entries (vehicleId, dateMillis, odometerKm, liters, totalCost, fullTank, station, source) VALUES (1, 0, 100.0, 8.0, 16.0, 1, NULL, 'ai')",
+        )
+        assertEquals(listOf("2019 Toyota RAV4|Toyota|1"), openAndRead())
+        // Exactly as it was: nobody chose a model for it from the list.
+        val db = AppDb.create(ctx)
+        try {
+            assertEquals(
+                Vehicle(1, "2019 Toyota RAV4", "car", "/p.jpg", "Toyota", "RAV4", 2019, "TEST 1", "Regular", 55.0, catalogId = null),
+                runBlocking { db.dao().vehicle(1) },
+            )
+        } finally {
+            db.close()
+        }
     }
 
     @Test

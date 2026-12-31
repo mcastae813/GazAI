@@ -17,6 +17,8 @@ data class Settings(
     val defaultVehicleId: Long = -1,
     /** Open the camera as soon as the app starts. */
     val openCameraOnStart: Boolean = true,
+    /** Get the pictures of models that don't come with the app from Wikimedia. */
+    val downloadPictures: Boolean = true,
 )
 
 class SettingsStore(ctx: Context) {
@@ -44,6 +46,7 @@ class SettingsStore(ctx: Context) {
         effUnit = sp.getString("effUnit", "kml") ?: "kml",
         defaultVehicleId = sp.getLong("defaultVehicleId", -1),
         openCameraOnStart = sp.getBoolean("openCameraOnStart", true),
+        downloadPictures = sp.getBoolean("downloadPictures", true),
     )
 
     fun save(s: Settings) {
@@ -57,6 +60,7 @@ class SettingsStore(ctx: Context) {
             .putString("effUnit", s.effUnit)
             .putLong("defaultVehicleId", s.defaultVehicleId)
             .putBoolean("openCameraOnStart", s.openCameraOnStart)
+            .putBoolean("downloadPictures", s.downloadPictures)
             .apply()
     }
 }

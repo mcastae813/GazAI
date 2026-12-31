@@ -2,12 +2,15 @@ package com.gazai.fuel
 
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import com.gazai.fuel.data.Settings
 import com.gazai.fuel.data.Vehicle
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -193,6 +196,116 @@ class ScreenshotTest : AppTestBase() {
         settle()
         compose.onNodeWithText("Add a vehicle").performScrollTo().performClick()
         shot("10-add-vehicle-whole-page-light")
+    }
+
+    /** The vehicles chosen from the list, with the pictures that come with the app. */
+    private fun chosenGarage() {
+        val (car, bike) = insert(
+            Vehicle(
+                name = "2006 Toyota RAV4", type = "car", make = "Toyota", model = "RAV4", year = 2006, fuelType = "Regular", tankLiters = 55.0,
+                catalogId = "Q819982",
+            ),
+            Vehicle(name = "Yamaha FZ250", type = "motorcycle", make = "Yamaha", model = "FZ250", fuelType = "Premium", catalogId = "x-yamaha-fz250"),
+            Vehicle(name = "Pickup", type = "car", make = "Toyota", model = "Hilux", year = 2008, catalogId = "Q848607"),
+        )
+        addFillUps(car, 41250.0, 512.0, listOf(42.0, 40.6, 39.7, 41.3, 38.5, 39.4, 37.7, 40.0, 38.8, 37.1), 0.94)
+        addFillUps(bike, 8420.0, 240.0, listOf(9.1, 9.4, 8.8, 9.0), 1.02, every = 24)
+    }
+
+    private fun catalogueScreens(theme: String) {
+        chosenGarage()
+        val app = open(3)
+        waitForText("Picture of a 2006–2008 model", substring = true)
+        shot("12-garage-models-$theme")
+        for ((tab, name) in listOf(1 to "stats", 2 to "log")) {
+            app.onActivity { vm(it).tab = tab }
+            shot("12-$name-models-$theme")
+        }
+        app.onActivity { vm(it).tab = 3 }
+        settle()
+        compose.onNodeWithText("Picture of a 2006–2008 model", substring = true).performScrollTo().performClick()
+        shot("12-picture-credit-$theme")
+        compose.onNodeWithText("Close").performClick()
+        settle()
+        compose.onNodeWithText("Add a vehicle").performScrollTo().performClick()
+        shot("13-form-new-$theme")
+        openDrop("Brand", "Common brands")
+        shot("13-list-brands-$theme")
+        for (q in listOf("rav4", "zzz")) {
+            compose.onNode(hasSetTextAction() and hasText("Brand or model", substring = true)).performTextReplacement(q)
+            Thread.sleep(1500)
+            shot("13-list-brands-search-$q-$theme")
+            compose.onNodeWithContentDescription("Clear the search").performClick()
+            settle()
+        }
+        compose.onNodeWithText("My brand isn't here").performClick()
+        shot("13-type-brand-$theme")
+        // The form behind the list has a Back too.
+        compose.onAllNodesWithContentDescription("Back").onLast().performClick()
+        settle()
+        scrollListTo("Toyota")
+        compose.onNodeWithText("Toyota").performClick()
+        shot("13-form-brand-chosen-$theme")
+        openDrop("Model", "Common models")
+        shot("13-list-models-$theme")
+        compose.onNode(hasSetTextAction() and hasText("Search Toyota")).performTextReplacement("RAV4 Limited")
+        waitForText("No Toyota called", substring = true)
+        shot("13-list-models-custom-$theme")
+        compose.onNodeWithContentDescription("Clear the search").performClick()
+        settle()
+        scrollListTo("RAV4")
+        compose.onNodeWithText("RAV4").performClick()
+        settle()
+        openDrop("Year", "My year isn't here")
+        shot("13-list-years-$theme")
+        compose.onNodeWithText("My year isn't here").performClick()
+        shot("13-type-year-$theme")
+        compose.onAllNodesWithContentDescription("Back").onLast().performClick()
+        settle()
+        scrollListTo("2006")
+        compose.onNodeWithText("2006").performClick()
+        waitForText("Picture of a 2006–2008 model", substring = true)
+        shot("13-form-rav4-$theme")
+        openDrop("Year", "2006")
+        shot("13-list-years-2006-$theme")
+        compose.onAllNodesWithContentDescription("Back").onLast().performClick()
+        settle()
+        compose.onNodeWithText("Motorcycle").performScrollTo().performClick()
+        settle()
+        openDrop("Brand", "Common brands")
+        shot("13-list-motorcycle-brands-$theme")
+        scrollListTo("Yamaha")
+        compose.onNodeWithText("Yamaha").performClick()
+        settle()
+        openDrop("Model", "Common models")
+        compose.onNode(hasSetTextAction() and hasText("Search Yamaha")).performTextReplacement("fz25")
+        waitForText("FZ250")
+        Thread.sleep(1000)
+        shot("13-list-models-search-fz25-$theme")
+        compose.onNodeWithText("FZ250").performClick()
+        waitForText("Picture of the model", substring = true)
+        shot("13-form-fz250-$theme")
+    }
+
+    @Test fun catalogueLight() = catalogueScreens("light")
+
+    @Test fun catalogueDark() { phone("night"); catalogueScreens("dark") }
+
+    @Test
+    fun catalogueLargeFont() {
+        phone("h640dp")
+        RuntimeEnvironment.setFontScale(1.8f)
+        catalogueScreens("large-font")
+    }
+
+    @Test
+    fun pictureCreditsLight() {
+        garage()
+        tall()
+        open(4)
+        compose.onNodeWithText("Picture credits").performScrollTo().performClick()
+        waitForText("Toyota Hilux")
+        shot("14-picture-credits-light")
     }
 
     /** Miles, gallons and mpg, a four-letter currency, a long name, a small phone, and the system font at 1.8. */

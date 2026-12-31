@@ -29,6 +29,8 @@ object GazIcons {
     val Garage = icon("Garage", "M3 10l9 -6l9 6v10H3zM7 20v-7h10v7M7 16.5h10")
     val Settings = icon("Settings", "M4 7h9M17 7h3M4 17h3M11 17h9", circle(15f, 7f, 2f), circle(9f, 17f, 2f))
     val Back = icon("Back", "M15 5l-7 7l7 7")
+    val Search = icon("Search", "M15.5 15.5L20 20", circle(10.5f, 10.5f, 6.5f))
+    val Close = icon("Close", "M6 6l12 12M18 6l-12 12")
     val Down = icon("Down", "M6 9l6 6l6 -6")
     val Plus = icon("Plus", "M12 5v14M5 12h14")
     val Check = icon("Check", "M5 12.5l4.5 4.5l9.5 -10")

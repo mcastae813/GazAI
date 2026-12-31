@@ -2,6 +2,26 @@
 
 All notable changes to GazAI. Versions follow the GitHub release tags.
 
+## 0.6.0 - 2026-12-30
+
+### Added
+- Brand, model and year are drop-downs when you add or edit a vehicle, with about 4,700 cars and 1,700 motorcycles. You
+  see only the models of the brand you chose, most of them with a picture, and those that are common in Panama and Latin
+  America come first. Searching the brands also finds models, so "hilux" or "pulsar" fills in both
+- If your brand, model or year isn't there, you can type it in
+- A model you choose shows its picture in the Garage, Stats and Log. Your own picture always comes first. The picture is
+  of the model, so yours may look different. 19 common models, such as the Toyota RAV4 and Hyundai Accent, have a picture
+  for each group of years, and it changes with the year you choose
+- The list, and the pictures of the most common models, work without internet. Other pictures are downloaded from
+  Wikimedia Commons when they are on your screen, and kept on the phone. You can switch that off in Settings
+- Picture credits in Settings name who made each picture and its licence. Under the large picture in the Garage you can
+  tap for the same
+
+### Changed
+- The app is about 13 MB larger because of the pictures
+
+The vehicles you already have are not changed.
+
 ## 0.5.0 - 2026-12-30
 
 ### Added

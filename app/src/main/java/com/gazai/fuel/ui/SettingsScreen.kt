@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -34,7 +35,10 @@ fun SettingsScreen(vm: AppViewModel) {
     var showLicence by remember { mutableStateOf(false) }
     fun edit(s: Settings) { draft = s; saved = false }
 
+    var showCredits by rememberSaveable { mutableStateOf(false) }
+
     if (showLicence) FontLicence { showLicence = false }
+    if (showCredits) PictureCredits { showCredits = false }
 
     Column(Modifier.fillMaxSize()) {
         Page(Modifier.weight(1f)) {
@@ -87,17 +91,31 @@ fun SettingsScreen(vm: AppViewModel) {
             }
 
             Panel {
+                SectionTitle("Pictures of models")
+                SwitchLine("Download pictures that aren't in the app", draft.downloadPictures) { edit(draft.copy(downloadPictures = it)) }
+                MutedText(
+                    "Common models have their picture in the app. The others come from Wikimedia Commons when they are on your " +
+                        "screen, and stay on this phone. Switched off, you see a drawing instead.",
+                )
+            }
+
+            Panel {
                 SectionTitle("Privacy")
                 MutedText(
                     "Your fill-ups and vehicles are stored on this phone (and in your Android backup), but your key is left out of " +
                         "Android's cloud backup. Each photo or note GazAI reads is sent to OpenRouter and on to a free model " +
                         "provider, along with your vehicles' names, year, make and model (never the plate). Free " +
                         "providers may log what they receive or train on it.\n\n" +
-                        "The pictures you give your vehicles are never sent anywhere.",
+                        "The pictures you give your vehicles are never sent anywhere.\n\n" +
+                        "When GazAI downloads a picture of a model, Wikimedia sees this phone's internet address and which " +
+                        "picture it is. Nothing else about you or your vehicles is sent, and you can switch it off above.",
                 )
             }
 
-            LinkButton("Letters: Albert Sans, SIL Open Font License", { showLicence = true })
+            Column {
+                LinkButton("Picture credits", { showCredits = true })
+                LinkButton("Letters: Albert Sans, SIL Open Font License", { showLicence = true })
+            }
         }
 
         // Always in sight while there is something to save, instead of at the end of a long page.
